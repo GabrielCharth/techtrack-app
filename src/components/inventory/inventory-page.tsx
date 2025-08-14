@@ -6,10 +6,22 @@ import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/inventory/data-table";
 import { columns } from "@/components/inventory/columns";
 import { AddEquipmentDialog } from "@/components/inventory/add-equipment-dialog";
-import { LayoutGrid, List, TableIcon } from "lucide-react";
+import { LayoutGrid, List, TableIcon, Download } from "lucide-react";
 import { GridView } from "./grid-view";
 import { ListView } from "./list-view";
 import { cn } from "@/lib/utils";
+import * as XLSX from "xlsx";
+import {
+  ColumnFiltersState,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  SortingState,
+  useReactTable,
+  VisibilityState,
+} from "@tanstack/react-table";
+import { format } from "date-fns";
 
 interface InventoryPageProps {
   initialEquipments: Equipment[];
@@ -21,6 +33,13 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
   const [equipments, setEquipments] = React.useState<Equipment[]>(initialEquipments);
   const [globalFilter, setGlobalFilter] = React.useState("");
   const [layout, setLayout] = React.useState<Layout>("table");
+  
+  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+  const [sorting, setSorting] = React.useState<SortingState>([]);
+  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({
+    serialNumber: false,
+    model: false,
+  });
 
   const onAddEquipment = (newEquipment: Omit<Equipment, "id" | "statusHistory">) => {
     const equipmentWithId: Equipment = {
@@ -50,6 +69,50 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
 
   const memoizedColumns = React.useMemo(() => columns({ onUpdateEquipment }), [onUpdateEquipment, equipments]);
 
+  const table = useReactTable({
+    data: equipments,
+    columns: memoizedColumns,
+    getCoreRowModel: getCoreRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    onColumnFiltersChange: setColumnFilters,
+    getFilteredRowModel: getFilteredRowModel(),
+    onGlobalFilterChange: setGlobalFilter,
+    onSortingChange: setSorting,
+    getSortedRowModel: getSortedRowModel(),
+    onColumnVisibilityChange: setColumnVisibility,
+    state: {
+      sorting,
+      columnFilters,
+      globalFilter,
+      columnVisibility,
+    },
+  });
+
+  const onExport = () => {
+    const dataToExport = table.getFilteredRowModel().rows.map(row => {
+        const specs = row.original.specifications;
+        const specString = Object.entries(specs)
+            .map(([key, value]) => `${key}: ${value}`)
+            .join('; ');
+        
+        return {
+            'Nome': row.original.name,
+            'Modelo': row.original.model,
+            'Número de Série': row.original.serialNumber,
+            'Tipo': row.original.type,
+            'Status': row.original.status,
+            'Data da Compra': format(new Date(row.original.purchaseDate), 'dd/MM/yyyy'),
+            'Especificações': specString,
+            'Designado a': row.original.assignedTo || 'N/A'
+        };
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Equipamentos");
+    XLSX.writeFile(workbook, "relatorio_equipamentos.xlsx");
+  }
+
   const renderContent = () => {
     switch(layout) {
       case 'table':
@@ -58,6 +121,7 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
           data={equipments}
           globalFilter={globalFilter}
           setGlobalFilter={setGlobalFilter}
+          table={table}
         />;
       case 'grid':
         return <GridView 
@@ -99,6 +163,10 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
               <List className="h-4 w-4" />
             </Button>
           </div>
+          <Button variant="outline" onClick={onExport} className="h-9">
+            <Download className="mr-2 h-4 w-4" />
+            Exportar
+          </Button>
           <AddEquipmentDialog onAddEquipment={onAddEquipment} />
         </div>
       </div>

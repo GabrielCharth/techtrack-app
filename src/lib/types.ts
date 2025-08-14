@@ -1,6 +1,21 @@
-export type EquipmentStatus = "in-use" | "in-maintenance" | "retired" | "in-storage";
+export const EquipmentStatus = {
+  "in-use": "in-use",
+  "in-maintenance": "in-maintenance",
+  "retired": "retired",
+  "in-storage": "in-storage"
+} as const;
+export type EquipmentStatus = (typeof EquipmentStatus)[keyof typeof EquipmentStatus];
 
-export type EquipmentType = "laptop" | "desktop" | "server" | "monitor" | "phone" | "tablet" | "other";
+export const EquipmentType = {
+  "laptop": "laptop",
+  "desktop": "desktop",
+  "server": "server",
+  "monitor": "monitor",
+  "phone": "phone",
+  "tablet": "tablet",
+  "other": "other"
+} as const;
+export type EquipmentType = (typeof EquipmentType)[keyof typeof EquipmentType];
 
 export type StatusLog = {
   status: EquipmentStatus;

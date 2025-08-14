@@ -12,6 +12,7 @@ import {
   SortingState,
   getSortedRowModel,
   VisibilityState,
+  Table as ReactTable,
 } from "@tanstack/react-table";
 
 import {
@@ -31,46 +32,35 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SlidersHorizontal, Search } from "lucide-react";
+import { DataTableFacetedFilter } from "./data-table-faceted-filter";
+import { EquipmentStatus, EquipmentType } from "@/lib/types";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   globalFilter: string;
   setGlobalFilter: (value: string) => void;
+  table: ReactTable<TData>;
 }
+
+const typeOptions = Object.values(EquipmentType).map(type => ({
+    value: type,
+    label: type.charAt(0).toUpperCase() + type.slice(1),
+}));
+
+const statusOptions = Object.values(EquipmentStatus).map(status => ({
+    value: status,
+    label: status.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase()),
+}));
 
 export function DataTable<TData, TValue>({
   columns,
   data,
   globalFilter,
   setGlobalFilter,
+  table,
 }: DataTableProps<TData, TValue>) {
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
-  const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({
-    serialNumber: false,
-    model: false,
-  });
-
-  const table = useReactTable({
-    data,
-    columns,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    onColumnFiltersChange: setColumnFilters,
-    getFilteredRowModel: getFilteredRowModel(),
-    onGlobalFilterChange: setGlobalFilter,
-    onSortingChange: setSorting,
-    getSortedRowModel: getSortedRowModel(),
-    onColumnVisibilityChange: setColumnVisibility,
-    state: {
-      sorting,
-      columnFilters,
-      globalFilter,
-      columnVisibility,
-    },
-  });
-
+  
   const columnLabels: { [key: string]: string } = {
     name: "Nome",
     model: "Modelo",
@@ -81,17 +71,44 @@ export function DataTable<TData, TValue>({
     specifications: "Especificações"
   };
 
+  const isFiltered = table.getState().columnFilters.length > 0;
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-            placeholder="Buscar em todas as colunas..."
-            value={globalFilter ?? ""}
-            onChange={(event) => setGlobalFilter(event.target.value)}
-            className="w-full max-w-sm pl-10"
-            />
+        <div className="flex flex-1 items-center space-x-2">
+            <div className="relative">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                placeholder="Buscar em todas as colunas..."
+                value={globalFilter ?? ""}
+                onChange={(event) => setGlobalFilter(event.target.value)}
+                className="w-full max-w-sm pl-10"
+                />
+            </div>
+            {table.getColumn("type") && (
+              <DataTableFacetedFilter
+                column={table.getColumn("type")}
+                title="Tipo"
+                options={typeOptions}
+              />
+            )}
+            {table.getColumn("status") && (
+              <DataTableFacetedFilter
+                column={table.getColumn("status")}
+                title="Status"
+                options={statusOptions}
+              />
+            )}
+            {isFiltered && (
+            <Button
+              variant="ghost"
+              onClick={() => table.resetColumnFilters()}
+              className="h-8 px-2 lg:px-3"
+            >
+              Limpar
+            </Button>
+          )}
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
