@@ -72,10 +72,9 @@ const specIcons = {
 
 type ColumnsProps = {
   onUpdateEquipment: (equipment: Equipment) => void;
-  onPrint: (equipment: Equipment) => void;
 };
 
-export const columns = ({ onUpdateEquipment, onPrint }: ColumnsProps): ColumnDef<Equipment>[] => [
+export const columns = ({ onUpdateEquipment }: ColumnsProps): ColumnDef<Equipment>[] => [
   {
     accessorKey: "name",
     header: "Nome",
@@ -222,8 +221,6 @@ export const columns = ({ onUpdateEquipment, onPrint }: ColumnsProps): ColumnDef
               Copiar Serial
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setUpdateOpen(true)}>Atualizar Status</DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => onPrint(equipment)}>Imprimir Etiqueta</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         </>

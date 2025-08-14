@@ -53,10 +53,9 @@ interface ListViewProps {
     globalFilter: string;
     setGlobalFilter: (value: string) => void;
     onUpdateEquipment: (equipment: Equipment) => void;
-    onPrint: (equipment: Equipment) => void;
   }
 
-export function ListView({ equipments, globalFilter, setGlobalFilter, onUpdateEquipment, onPrint }: ListViewProps) {
+export function ListView({ equipments, globalFilter, setGlobalFilter, onUpdateEquipment }: ListViewProps) {
     const [isUpdateOpen, setUpdateOpen] = React.useState(false);
     const [selectedEquipment, setSelectedEquipment] = React.useState<Equipment | null>(null);
 
@@ -120,8 +119,6 @@ export function ListView({ equipments, globalFilter, setGlobalFilter, onUpdateEq
                 <DropdownMenuItem onClick={() => handleUpdateClick(equipment)}>
                     Atualizar Status
                 </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => onPrint(equipment)}>Imprimir Etiqueta</DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
           </Card>

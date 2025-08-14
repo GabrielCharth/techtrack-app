@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { DataTable } from "@/components/inventory/data-table";
 import { columns } from "@/components/inventory/columns";
 import { AddEquipmentDialog } from "@/components/inventory/add-equipment-dialog";
-import { PrintLabel } from "@/components/inventory/print-label";
 import { LayoutGrid, List, TableIcon } from "lucide-react";
 import { GridView } from "./grid-view";
 import { ListView } from "./list-view";
@@ -21,7 +20,6 @@ type Layout = "table" | "grid" | "list";
 export function InventoryPage({ initialEquipments }: InventoryPageProps) {
   const [equipments, setEquipments] = React.useState<Equipment[]>(initialEquipments);
   const [globalFilter, setGlobalFilter] = React.useState("");
-  const [itemToPrint, setItemToPrint] = React.useState<Equipment | null>(null);
   const [layout, setLayout] = React.useState<Layout>("table");
 
   const onAddEquipment = (newEquipment: Omit<Equipment, "id" | "statusHistory">) => {
@@ -37,30 +35,20 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
     setEquipments(equipments.map(eq => eq.id === updatedEquipment.id ? updatedEquipment : eq));
   }
   
-  const handlePrint = (equipment: Equipment) => {
-    setItemToPrint(equipment);
-  }
-
-  React.useEffect(() => {
-    if (itemToPrint) {
-      setTimeout(() => {
-        window.print();
-        setItemToPrint(null);
-      }, 100);
-    }
-  }, [itemToPrint]);
-  
   const filteredEquipments = React.useMemo(() => {
     if (!globalFilter) return equipments;
     const lowercasedFilter = globalFilter.toLowerCase();
     return equipments.filter(equipment => 
       Object.values(equipment).some(value => 
         typeof value === 'string' && value.toLowerCase().includes(lowercasedFilter)
+      ) ||
+      Object.values(equipment.specifications).some(value =>
+        typeof value === 'string' && value.toLowerCase().includes(lowercasedFilter)
       )
     );
   }, [equipments, globalFilter]);
 
-  const memoizedColumns = React.useMemo(() => columns({ onUpdateEquipment, onPrint: handlePrint }), [onUpdateEquipment, equipments]);
+  const memoizedColumns = React.useMemo(() => columns({ onUpdateEquipment }), [onUpdateEquipment, equipments]);
 
   const renderContent = () => {
     switch(layout) {
@@ -77,7 +65,6 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
           globalFilter={globalFilter} 
           setGlobalFilter={setGlobalFilter} 
           onUpdateEquipment={onUpdateEquipment}
-          onPrint={handlePrint}
         />;
       case 'list':
         return <ListView 
@@ -85,7 +72,6 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
           globalFilter={globalFilter} 
           setGlobalFilter={setGlobalFilter}
           onUpdateEquipment={onUpdateEquipment}
-          onPrint={handlePrint}
         />
       default:
         return null;
@@ -119,7 +105,6 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
       
       {renderContent()}
       
-      {itemToPrint && <PrintLabel equipment={itemToPrint} />}
     </div>
   );
 }

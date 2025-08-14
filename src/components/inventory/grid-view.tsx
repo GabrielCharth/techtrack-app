@@ -46,10 +46,9 @@ interface GridViewProps {
   globalFilter: string;
   setGlobalFilter: (value: string) => void;
   onUpdateEquipment: (equipment: Equipment) => void;
-  onPrint: (equipment: Equipment) => void;
 }
 
-export function GridView({ equipments, globalFilter, setGlobalFilter, onUpdateEquipment, onPrint }: GridViewProps) {
+export function GridView({ equipments, globalFilter, setGlobalFilter, onUpdateEquipment }: GridViewProps) {
     const [isUpdateOpen, setUpdateOpen] = React.useState(false);
     const [selectedEquipment, setSelectedEquipment] = React.useState<Equipment | null>(null);
 
@@ -111,8 +110,6 @@ export function GridView({ equipments, globalFilter, setGlobalFilter, onUpdateEq
                     <DropdownMenuItem onClick={() => handleUpdateClick(equipment)}>
                         Atualizar Status
                     </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem onClick={() => onPrint(equipment)}>Imprimir Etiqueta</DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
             </CardFooter>
