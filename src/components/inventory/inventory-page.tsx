@@ -3,20 +3,26 @@
 import * as React from "react";
 import type { Equipment } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { DataTable } from "@/components/inventory/data-table";
 import { columns } from "@/components/inventory/columns";
 import { AddEquipmentDialog } from "@/components/inventory/add-equipment-dialog";
 import { PrintLabel } from "@/components/inventory/print-label";
+import { LayoutGrid, List, TableIcon } from "lucide-react";
+import { GridView } from "./grid-view";
+import { ListView } from "./list-view";
+import { cn } from "@/lib/utils";
 
 interface InventoryPageProps {
   initialEquipments: Equipment[];
 }
 
+type Layout = "table" | "grid" | "list";
+
 export function InventoryPage({ initialEquipments }: InventoryPageProps) {
   const [equipments, setEquipments] = React.useState<Equipment[]>(initialEquipments);
   const [globalFilter, setGlobalFilter] = React.useState("");
   const [itemToPrint, setItemToPrint] = React.useState<Equipment | null>(null);
+  const [layout, setLayout] = React.useState<Layout>("table");
 
   const onAddEquipment = (newEquipment: Omit<Equipment, "id" | "statusHistory">) => {
     const equipmentWithId: Equipment = {
@@ -43,8 +49,48 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
       }, 100);
     }
   }, [itemToPrint]);
+  
+  const filteredEquipments = React.useMemo(() => {
+    if (!globalFilter) return equipments;
+    const lowercasedFilter = globalFilter.toLowerCase();
+    return equipments.filter(equipment => 
+      Object.values(equipment).some(value => 
+        typeof value === 'string' && value.toLowerCase().includes(lowercasedFilter)
+      )
+    );
+  }, [equipments, globalFilter]);
 
   const memoizedColumns = React.useMemo(() => columns({ onUpdateEquipment, onPrint: handlePrint }), [onUpdateEquipment, equipments]);
+
+  const renderContent = () => {
+    switch(layout) {
+      case 'table':
+        return <DataTable
+          columns={memoizedColumns}
+          data={equipments}
+          globalFilter={globalFilter}
+          setGlobalFilter={setGlobalFilter}
+        />;
+      case 'grid':
+        return <GridView 
+          equipments={filteredEquipments} 
+          globalFilter={globalFilter} 
+          setGlobalFilter={setGlobalFilter} 
+          onUpdateEquipment={onUpdateEquipment}
+          onPrint={handlePrint}
+        />;
+      case 'list':
+        return <ListView 
+          equipments={filteredEquipments} 
+          globalFilter={globalFilter} 
+          setGlobalFilter={setGlobalFilter}
+          onUpdateEquipment={onUpdateEquipment}
+          onPrint={handlePrint}
+        />
+      default:
+        return null;
+    }
+  }
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6">
@@ -56,16 +102,23 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
           </p>
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex items-center gap-1 bg-muted p-1 rounded-lg">
+            <Button variant={layout === 'table' ? 'secondary' : 'ghost'} size="icon" onClick={() => setLayout('table')} className={cn("h-8 w-8", layout === 'table' && 'bg-background shadow-sm')}>
+              <TableIcon className="h-4 w-4" />
+            </Button>
+            <Button variant={layout === 'grid' ? 'secondary' : 'ghost'} size="icon" onClick={() => setLayout('grid')} className={cn("h-8 w-8", layout === 'grid' && 'bg-background shadow-sm')}>
+              <LayoutGrid className="h-4 w-4" />
+            </Button>
+            <Button variant={layout === 'list' ? 'secondary' : 'ghost'} size="icon" onClick={() => setLayout('list')} className={cn("h-8 w-8", layout === 'list' && 'bg-background shadow-sm')}>
+              <List className="h-4 w-4" />
+            </Button>
+          </div>
           <AddEquipmentDialog onAddEquipment={onAddEquipment} />
         </div>
       </div>
       
-      <DataTable
-        columns={memoizedColumns}
-        data={equipments}
-        globalFilter={globalFilter}
-        setGlobalFilter={setGlobalFilter}
-      />
+      {renderContent()}
+      
       {itemToPrint && <PrintLabel equipment={itemToPrint} />}
     </div>
   );
