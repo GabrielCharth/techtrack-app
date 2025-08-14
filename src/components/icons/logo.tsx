@@ -12,8 +12,7 @@ export const Logo = (props: React.SVGProps<SVGSVGElement>) => (
     {...props}
   >
     <title>TechTrack Logo</title>
-    <rect x="2" y="7" width="20" height="10" rx="2" ry="2" />
-    <path d="M6 12h4" />
-    <path d="M14 12h4" />
+    <path d="M6 3h12l4 6-10 12L2 9l4-6z" />
+    <path d="M2 9h20" />
   </svg>
 );
