@@ -36,7 +36,7 @@ import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
-import { Calendar as CalendarIcon, PlusCircle } from "lucide-react";
+import { Calendar as CalendarIcon, PlusCircle, Upload } from "lucide-react";
 import type { Equipment, EquipmentType } from "@/lib/types";
 import { Separator } from "../ui/separator";
 
@@ -48,7 +48,7 @@ const baseSchema = z.object({
   type: z.enum(["laptop", "desktop", "server", "monitor", "phone", "tablet", "other"]),
   status: z.enum(["in-use", "in-maintenance", "retired", "in-storage"]),
   assignedTo: z.string().optional(),
-  photoUrl: z.string().url("Por favor, insira uma URL válida.").optional().or(z.literal('')),
+  photoUrl: z.string().optional(),
 });
 
 const specsSchema = z.object({
@@ -145,6 +145,8 @@ const SpecificationFields: React.FC<{ type: EquipmentType, control: any }> = ({ 
 
 export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) {
   const [open, setOpen] = React.useState(false);
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+  const [fileName, setFileName] = React.useState<string | null>(null);
 
   const form = useForm<EquipmentFormValues>({
     resolver: zodResolver(equipmentSchema),
@@ -174,11 +176,30 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
   function onSubmit(data: EquipmentFormValues) {
     onAddEquipment(data);
     form.reset();
+    setFileName(null);
     setOpen(false);
   }
 
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        form.setValue("photoUrl", reader.result as string);
+        setFileName(file.name);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(isOpen) => {
+      setOpen(isOpen);
+      if (!isOpen) {
+        form.reset();
+        setFileName(null);
+      }
+    }}>
       <DialogTrigger asChild>
         <Button>
           <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Equipamento
@@ -222,19 +243,36 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
                   )}
                 />
               </div>
-               <FormField
-                control={form.control}
-                name="photoUrl"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>URL da Foto</FormLabel>
-                    <FormControl>
-                      <Input placeholder="https://exemplo.com/foto.png" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                <FormField
+                    control={form.control}
+                    name="photoUrl"
+                    render={() => (
+                    <FormItem>
+                        <FormLabel>Foto do Equipamento</FormLabel>
+                        <FormControl>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={() => fileInputRef.current?.click()}
+                                className="w-full justify-start text-left font-normal"
+                            >
+                                <Upload className="mr-2 h-4 w-4" />
+                                {fileName || "Escolher arquivo"}
+                            </Button>
+                            <Input
+                                type="file"
+                                ref={fileInputRef}
+                                onChange={handleFileChange}
+                                className="hidden"
+                                accept="image/png, image/jpeg, image/gif"
+                            />
+                        </div>
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
               <FormField
                 control={form.control}
                 name="serialNumber"
