@@ -10,6 +10,7 @@ export const equipments: Equipment[] = [
     status: 'in-use',
     type: 'laptop',
     assignedTo: 'Alice Johnson',
+    photoUrl: 'https://placehold.co/600x400.png',
     specifications: {
         processor: 'Apple M2 Pro',
         ram: '16GB',
@@ -30,6 +31,7 @@ export const equipments: Equipment[] = [
     status: 'in-use',
     type: 'desktop',
     assignedTo: 'Bob Williams',
+    photoUrl: 'https://placehold.co/600x400.png',
     specifications: {
         processor: 'Intel Core i7-12700',
         ram: '32GB',
@@ -45,6 +47,7 @@ export const equipments: Equipment[] = [
     purchaseDate: new Date('2021-05-10T00:00:00Z'),
     status: 'in-maintenance',
     type: 'server',
+    photoUrl: 'https://placehold.co/600x400.png',
     specifications: {
         processor: 'Intel Xeon Gold 6248R',
         ram: '128GB',
@@ -64,6 +67,7 @@ export const equipments: Equipment[] = [
     purchaseDate: new Date('2023-03-22T00:00:00Z'),
     status: 'in-use',
     type: 'monitor',
+    photoUrl: 'https://placehold.co/600x400.png',
     specifications: {
         screenSize: '49 polegadas',
         resolution: '5120 x 1440',
@@ -80,6 +84,7 @@ export const equipments: Equipment[] = [
     status: 'retired',
     type: 'phone',
     assignedTo: 'Charlie Brown',
+    photoUrl: 'https://placehold.co/600x400.png',
     specifications: {
         storage: '256GB',
         screenSize: '6.1 polegadas',
@@ -98,6 +103,7 @@ export const equipments: Equipment[] = [
     purchaseDate: new Date('2022-08-15T00:00:00Z'),
     status: 'in-storage',
     type: 'tablet',
+    photoUrl: 'https://placehold.co/600x400.png',
     specifications: {
         storage: '64GB',
         screenSize: '10.9 polegadas'
@@ -113,6 +119,7 @@ export const equipments: Equipment[] = [
     status: 'in-use',
     type: 'laptop',
     assignedTo: 'Diana Prince',
+    photoUrl: 'https://placehold.co/600x400.png',
     specifications: {
         processor: 'Intel Core i7-11370H',
         ram: '16GB',
@@ -129,6 +136,7 @@ export const equipments: Equipment[] = [
     purchaseDate: new Date('2019-02-18T00:00:00Z'),
     status: 'retired',
     type: 'server',
+    photoUrl: 'https://placehold.co/600x400.png',
     specifications: {
         processor: 'Intel Xeon Silver 4210',
         ram: '64GB',

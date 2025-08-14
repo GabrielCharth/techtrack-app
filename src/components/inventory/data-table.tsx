@@ -49,6 +49,7 @@ export function DataTable<TData, TValue>({
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({
     serialNumber: false,
+    model: false,
   });
 
   const table = useReactTable({

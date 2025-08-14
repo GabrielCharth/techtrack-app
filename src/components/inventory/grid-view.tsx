@@ -83,7 +83,7 @@ export function GridView({ equipments, globalFilter, setGlobalFilter, onUpdateEq
             <CardContent className="p-4 pt-0 flex-grow">
               <div className="relative aspect-video mb-4">
                 <Image
-                  src={`https://placehold.co/600x400.png`}
+                  src={equipment.photoUrl || 'https://placehold.co/600x400.png'}
                   alt={equipment.name}
                   layout="fill"
                   objectFit="cover"

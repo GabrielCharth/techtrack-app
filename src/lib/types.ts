@@ -44,5 +44,6 @@ export type Equipment = {
   type: EquipmentType;
   statusHistory: StatusLog[];
   assignedTo?: string;
+  photoUrl?: string;
   specifications: LaptopSpecs | ServerSpecs | MonitorSpecs | PhoneTabletSpecs | { [key: string]: any };
 };

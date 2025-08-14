@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Cpu, MemoryStick, Database, ScreenShare, RefreshCw, Hash } from "lucide-react";
 import { format } from "date-fns";
@@ -78,6 +79,23 @@ export const columns = ({ onUpdateEquipment, onPrint }: ColumnsProps): ColumnDef
   {
     accessorKey: "name",
     header: "Nome",
+    cell: ({ row }) => {
+      const equipment = row.original;
+      return (
+        <div className="flex items-center gap-3">
+           <div className="relative h-10 w-10 rounded-md overflow-hidden flex-shrink-0">
+             <Image
+               src={equipment.photoUrl || 'https://placehold.co/40x40.png'}
+               alt={equipment.name}
+               layout="fill"
+               objectFit="cover"
+               data-ai-hint={`${equipment.type} tech`}
+             />
+           </div>
+           <span className="font-medium">{equipment.name}</span>
+        </div>
+      )
+    }
   },
   {
     accessorKey: "model",

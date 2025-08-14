@@ -48,6 +48,7 @@ const baseSchema = z.object({
   type: z.enum(["laptop", "desktop", "server", "monitor", "phone", "tablet", "other"]),
   status: z.enum(["in-use", "in-maintenance", "retired", "in-storage"]),
   assignedTo: z.string().optional(),
+  photoUrl: z.string().url("Por favor, insira uma URL válida.").optional().or(z.literal('')),
 });
 
 const specsSchema = z.object({
@@ -155,6 +156,7 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
       type: "laptop",
       status: "in-storage",
       assignedTo: "",
+      photoUrl: "",
       specifications: {},
     },
   });
@@ -220,6 +222,19 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
                   )}
                 />
               </div>
+               <FormField
+                control={form.control}
+                name="photoUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>URL da Foto</FormLabel>
+                    <FormControl>
+                      <Input placeholder="https://exemplo.com/foto.png" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <FormField
                 control={form.control}
                 name="serialNumber"

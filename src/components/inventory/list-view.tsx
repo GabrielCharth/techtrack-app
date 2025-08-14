@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react";
+import Image from "next/image";
 import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Search } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -79,18 +80,26 @@ export function ListView({ equipments, globalFilter, setGlobalFilter, onUpdateEq
         {equipments.map((equipment) => (
           <Card key={equipment.id} className="p-4 flex items-center justify-between">
             <div className="flex items-center gap-4">
-                <TypeIcon type={equipment.type} />
+                <div className="relative h-10 w-10 rounded-md overflow-hidden flex-shrink-0">
+                    <Image
+                    src={equipment.photoUrl || 'https://placehold.co/40x40.png'}
+                    alt={equipment.name}
+                    layout="fill"
+                    objectFit="cover"
+                    data-ai-hint={`${equipment.type} tech`}
+                    />
+                </div>
                 <div className="flex flex-col">
                     <span className="font-semibold">{equipment.name}</span>
                     <span className="text-sm text-muted-foreground">{equipment.model}</span>
                 </div>
             </div>
-            <div className="flex items-center gap-8">
+            <div className="flex-1 hidden md:flex items-center justify-center gap-8">
                 <StatusIndicator status={equipment.status} />
-                <div className="w-32 hidden md:block">
+                 <div className="w-40 hidden xl:block">
                     <p className="text-sm text-muted-foreground">S/N: {equipment.serialNumber}</p>
                 </div>
-                <div className="w-28 hidden lg:block">
+                 <div className="w-40 hidden lg:block">
                     <p className="text-sm text-muted-foreground">
                         Comprado em: {format(equipment.purchaseDate, "P", { locale: ptBR })}
                     </p>
