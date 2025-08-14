@@ -79,22 +79,28 @@ export function ReportsPage({ equipments }: ReportsPageProps) {
             <CardDescription>Distribuição dos diferentes tipos de ativos.</CardDescription>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={{}} className="min-h-[300px]">
-              <PieChart>
-                <RechartsTooltip 
-                    contentStyle={{
-                        background: "hsl(var(--background))",
-                        borderColor: "hsl(var(--border))",
-                    }}
-                />
-                <Pie data={byType} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={120} label>
-                  {byType.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <Legend />
-              </PieChart>
-            </ChartContainer>
+            {equipments.length > 0 ? (
+                <ChartContainer config={{}} className="min-h-[300px]">
+                <PieChart>
+                    <RechartsTooltip 
+                        contentStyle={{
+                            background: "hsl(var(--background))",
+                            borderColor: "hsl(var(--border))",
+                        }}
+                    />
+                    <Pie data={byType} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={120} label>
+                    {byType.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                    ))}
+                    </Pie>
+                    <Legend />
+                </PieChart>
+                </ChartContainer>
+            ) : (
+                <div className="flex items-center justify-center min-h-[300px]">
+                    <p className="text-muted-foreground">Não há dados para exibir.</p>
+                </div>
+            )}
           </CardContent>
         </Card>
         <Card>
@@ -103,21 +109,27 @@ export function ReportsPage({ equipments }: ReportsPageProps) {
             <CardDescription>Contagem de ativos em cada status operacional.</CardDescription>
           </CardHeader>
           <CardContent>
-            <ChartContainer config={{
-                count: {
-                    label: "Quantidade",
-                }
-            }}>
-              <BarChart data={byStatus} margin={{ top: 20, right: 20, left: -10, bottom: 5 }}>
-                <CartesianGrid vertical={false} />
-                <XAxis dataKey="status" tickLine={false} axisLine={false} tickMargin={8} />
-                <ChartTooltip
-                    cursor={false}
-                    content={<ChartTooltipContent indicator="dot" />}
-                />
-                <Bar dataKey="count" fill="hsl(var(--primary))" radius={8} />
-              </BarChart>
-            </ChartContainer>
+             {equipments.length > 0 ? (
+                <ChartContainer config={{
+                    count: {
+                        label: "Quantidade",
+                    }
+                }}>
+                <BarChart data={byStatus} margin={{ top: 20, right: 20, left: -10, bottom: 5 }}>
+                    <CartesianGrid vertical={false} />
+                    <XAxis dataKey="status" tickLine={false} axisLine={false} tickMargin={8} />
+                    <ChartTooltip
+                        cursor={false}
+                        content={<ChartTooltipContent indicator="dot" />}
+                    />
+                    <Bar dataKey="count" fill="hsl(var(--primary))" radius={8} />
+                </BarChart>
+                </ChartContainer>
+             ) : (
+                <div className="flex items-center justify-center min-h-[300px]">
+                    <p className="text-muted-foreground">Não há dados para exibir.</p>
+                </div>
+             )}
           </CardContent>
         </Card>
       </div>

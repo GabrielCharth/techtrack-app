@@ -6,6 +6,7 @@ import Image from "next/image";
 import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Search, Mouse, Keyboard } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { Timestamp } from "firebase/firestore";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -51,6 +52,13 @@ const StatusIndicator = ({ status }: { status: EquipmentStatus }) => {
   );
 };
 
+const toDate = (timestamp: Date | Timestamp): Date => {
+  if (timestamp instanceof Timestamp) {
+    return timestamp.toDate();
+  }
+  return timestamp;
+}
+
 const EquipmentListItem = ({ equipment, onUpdateEquipment }: { equipment: Equipment, onUpdateEquipment: (eq: Equipment) => void}) => {
     const [isUpdateOpen, setUpdateOpen] = React.useState(false);
     
@@ -82,7 +90,7 @@ const EquipmentListItem = ({ equipment, onUpdateEquipment }: { equipment: Equipm
                 </div>
                  <div className="w-40 hidden lg:block">
                     <p className="text-sm text-muted-foreground">
-                        Comprado em: {format(equipment.purchaseDate, "P", { locale: ptBR })}
+                        Comprado em: {format(toDate(equipment.purchaseDate), "P", { locale: ptBR })}
                     </p>
                 </div>
             </div>

@@ -1,4 +1,6 @@
 
+import { Timestamp } from "firebase/firestore";
+
 export const EquipmentStatus = {
   "in-use": "in-use",
   "in-maintenance": "in-maintenance",
@@ -22,7 +24,7 @@ export type EquipmentType = (typeof EquipmentType)[keyof typeof EquipmentType];
 
 export type StatusLog = {
   status: EquipmentStatus;
-  date: Date;
+  date: Date | Timestamp;
   notes?: string;
 };
 
@@ -57,11 +59,16 @@ export type Equipment = {
   name: string;
   model: string;
   serialNumber: string;
-  purchaseDate: Date;
+  purchaseDate: Date | Timestamp;
   status: EquipmentStatus;
   type: EquipmentType;
   statusHistory: StatusLog[];
   assignedTo?: string;
   photoUrl?: string;
   specifications: LaptopSpecs | ServerSpecs | MonitorSpecs | PhoneTabletSpecs | { [key: string]: any };
+};
+
+export type EquipmentDocument = Omit<Equipment, 'id' | 'purchaseDate' | 'statusHistory'> & {
+  purchaseDate: Timestamp;
+  statusHistory: (Omit<StatusLog, 'date'> & { date: Timestamp })[];
 };

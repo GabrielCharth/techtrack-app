@@ -25,6 +25,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { Timestamp } from "firebase/firestore";
 
 const TypeIcon = ({ type }: { type: EquipmentType }) => {
   const iconProps = { className: "mr-2 h-4 w-4 text-muted-foreground" };
@@ -78,6 +79,13 @@ const specIcons = {
 type ColumnsProps = {
   onUpdateEquipment: (equipment: Equipment) => void;
 };
+
+const toDate = (timestamp: Date | Timestamp): Date => {
+  if (timestamp instanceof Timestamp) {
+    return timestamp.toDate();
+  }
+  return timestamp;
+}
 
 export const columns = ({ onUpdateEquipment }: ColumnsProps): ColumnDef<Equipment>[] => [
   {
@@ -197,7 +205,7 @@ export const columns = ({ onUpdateEquipment }: ColumnsProps): ColumnDef<Equipmen
       );
     },
     cell: ({ row }) => {
-      const date = new Date(row.getValue("purchaseDate"));
+      const date = toDate(row.getValue("purchaseDate"));
       return <div className="text-left">{format(date, "P", { locale: ptBR })}</div>;
     },
   },

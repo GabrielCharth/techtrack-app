@@ -22,6 +22,9 @@ import {
   VisibilityState,
 } from "@tanstack/react-table";
 import { format } from "date-fns";
+import { addEquipment, updateEquipment } from "@/lib/firestore";
+import { useToast } from "@/hooks/use-toast";
+import { Timestamp } from "firebase/firestore";
 
 interface InventoryPageProps {
   initialEquipments: Equipment[];
@@ -29,10 +32,18 @@ interface InventoryPageProps {
 
 type Layout = "table" | "grid" | "list";
 
+const toDate = (timestamp: Date | Timestamp): Date => {
+  if (timestamp instanceof Timestamp) {
+    return timestamp.toDate();
+  }
+  return timestamp;
+}
+
 export function InventoryPage({ initialEquipments }: InventoryPageProps) {
   const [equipments, setEquipments] = React.useState<Equipment[]>(initialEquipments);
   const [globalFilter, setGlobalFilter] = React.useState("");
   const [layout, setLayout] = React.useState<Layout>("table");
+  const { toast } = useToast();
   
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -41,17 +52,48 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
     model: false,
   });
 
-  const onAddEquipment = (newEquipment: Omit<Equipment, "id" | "statusHistory">) => {
-    const equipmentWithId: Equipment = {
-      ...newEquipment,
-      id: Math.random().toString(36).substring(2, 10),
-      statusHistory: [{ status: newEquipment.status, date: new Date() }],
-    };
-    setEquipments((prev) => [equipmentWithId, ...prev]);
+  const onAddEquipment = async (newEquipment: Omit<Equipment, "id" | "statusHistory">) => {
+    try {
+      const equipmentWithHistory = {
+        ...newEquipment,
+        statusHistory: [{ status: newEquipment.status, date: new Date() }],
+      };
+      const newId = await addEquipment(equipmentWithHistory);
+      const finalEquipment: Equipment = {
+        ...equipmentWithHistory,
+        id: newId,
+      };
+      setEquipments((prev) => [finalEquipment, ...prev]);
+      toast({
+        title: "Sucesso!",
+        description: "Equipamento adicionado ao inventário.",
+      });
+    } catch (error) {
+      console.error("Erro ao adicionar equipamento:", error);
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Não foi possível adicionar o equipamento.",
+      });
+    }
   };
   
-  const onUpdateEquipment = (updatedEquipment: Equipment) => {
-    setEquipments(equipments.map(eq => eq.id === updatedEquipment.id ? updatedEquipment : eq));
+  const onUpdateEquipment = async (updatedEquipment: Equipment) => {
+    try {
+      await updateEquipment(updatedEquipment.id, updatedEquipment);
+      setEquipments(equipments.map(eq => eq.id === updatedEquipment.id ? updatedEquipment : eq));
+       toast({
+        title: "Sucesso!",
+        description: `Status do ${updatedEquipment.name} foi atualizado.`,
+      });
+    } catch (error) {
+      console.error("Erro ao atualizar equipamento:", error);
+      toast({
+        variant: "destructive",
+        title: "Erro",
+        description: "Não foi possível atualizar o equipamento.",
+      });
+    }
   }
   
   const filteredEquipments = React.useMemo(() => {
@@ -101,7 +143,7 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
             'Número de Série': row.original.serialNumber,
             'Tipo': row.original.type,
             'Status': row.original.status,
-            'Data da Compra': format(new Date(row.original.purchaseDate), 'dd/MM/yyyy'),
+            'Data da Compra': format(toDate(row.original.purchaseDate), 'dd/MM/yyyy'),
             'Especificações': specString,
             'Designado a': row.original.assignedTo || 'N/A'
         };
