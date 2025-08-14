@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -22,7 +23,7 @@ import {
   VisibilityState,
 } from "@tanstack/react-table";
 import { format } from "date-fns";
-import { addEquipment, updateEquipment } from "@/lib/firestore";
+import { addEquipment, updateEquipment, getEquipments } from "@/lib/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Timestamp } from "firebase/firestore";
 import { useAuth } from "@/hooks/use-auth";
@@ -101,7 +102,11 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
     }
     try {
       await updateEquipment(updatedEquipment.id, updatedEquipment);
-      setEquipments(equipments.map(eq => eq.id === updatedEquipment.id ? updatedEquipment : eq));
+      setEquipments((prevEquipments) => 
+        prevEquipments.map(eq => 
+            eq.id === updatedEquipment.id ? updatedEquipment : eq
+        )
+      );
        toast({
         title: "Sucesso!",
         description: `Status do ${updatedEquipment.name} foi atualizado.`,
@@ -129,7 +134,7 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
     );
   }, [equipments, globalFilter]);
 
-  const memoizedColumns = React.useMemo(() => columns({ onUpdateEquipment }), [onUpdateEquipment, equipments]);
+  const memoizedColumns = React.useMemo(() => columns({ onUpdateEquipment }), [onUpdateEquipment]);
 
   const table = useReactTable({
     data: equipments,
