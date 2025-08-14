@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { ColumnDef } from "@tanstack/react-table";
-import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Cpu, MemoryStick, Database, ScreenShare, RefreshCw, Hash } from "lucide-react";
+import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Cpu, MemoryStick, Database, ScreenShare, RefreshCw, Hash, FileImage } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -199,9 +199,36 @@ export const columns = ({ onUpdateEquipment }: ColumnsProps): ColumnDef<Equipmen
     cell: ({ row }) => {
       const equipment = row.original;
       const [isUpdateOpen, setUpdateOpen] = React.useState(false);
+      const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+      const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const updatedEquipment = {
+              ...equipment,
+              photoUrl: reader.result as string,
+            };
+            onUpdateEquipment(updatedEquipment);
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+      
+      const handleAddPhotoClick = () => {
+        fileInputRef.current?.click();
+      };
 
       return (
         <>
+        <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            className="hidden"
+            accept="image/png, image/jpeg, image/gif"
+        />
         <UpdateStatusDialog 
           equipment={equipment} 
           onUpdateEquipment={onUpdateEquipment}
@@ -221,6 +248,12 @@ export const columns = ({ onUpdateEquipment }: ColumnsProps): ColumnDef<Equipmen
               Copiar Serial
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setUpdateOpen(true)}>Atualizar Status</DropdownMenuItem>
+             {!equipment.photoUrl && (
+              <DropdownMenuItem onClick={handleAddPhotoClick}>
+                <FileImage className="mr-2 h-4 w-4" />
+                Adicionar Foto
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
         </>

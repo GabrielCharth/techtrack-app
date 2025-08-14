@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Search } from "lucide-react";
+import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Search, FileImage } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -48,36 +48,42 @@ const StatusIndicator = ({ status }: { status: EquipmentStatus }) => {
   );
 };
 
-interface ListViewProps {
-    equipments: Equipment[];
-    globalFilter: string;
-    setGlobalFilter: (value: string) => void;
-    onUpdateEquipment: (equipment: Equipment) => void;
-  }
-
-export function ListView({ equipments, globalFilter, setGlobalFilter, onUpdateEquipment }: ListViewProps) {
+const EquipmentListItem = ({ equipment, onUpdateEquipment }: { equipment: Equipment, onUpdateEquipment: (eq: Equipment) => void}) => {
     const [isUpdateOpen, setUpdateOpen] = React.useState(false);
-    const [selectedEquipment, setSelectedEquipment] = React.useState<Equipment | null>(null);
-
-    const handleUpdateClick = (equipment: Equipment) => {
-        setSelectedEquipment(equipment);
+    const fileInputRef = React.useRef<HTMLInputElement>(null);
+    
+    const handleUpdateClick = () => {
         setUpdateOpen(true);
     }
-
-  return (
-    <div className="space-y-4">
-        <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-            placeholder="Buscar em todas as colunas..."
-            value={globalFilter ?? ""}
-            onChange={(event) => setGlobalFilter(event.target.value)}
-            className="w-full max-w-sm pl-10"
+    
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const updatedEquipment = {
+              ...equipment,
+              photoUrl: reader.result as string,
+            };
+            onUpdateEquipment(updatedEquipment);
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+      
+      const handleAddPhotoClick = () => {
+        fileInputRef.current?.click();
+      };
+      
+    return (
+        <Card className="p-4 flex items-center justify-between">
+            <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                className="hidden"
+                accept="image/png, image/jpeg, image/gif"
             />
-        </div>
-      <div className="space-y-3">
-        {equipments.map((equipment) => (
-          <Card key={equipment.id} className="p-4 flex items-center justify-between">
             <div className="flex items-center gap-4">
                 <div className="relative h-10 w-10 rounded-md overflow-hidden flex-shrink-0">
                     <Image
@@ -116,23 +122,53 @@ export function ListView({ equipments, globalFilter, setGlobalFilter, onUpdateEq
                 <DropdownMenuItem onClick={() => navigator.clipboard.writeText(equipment.serialNumber)}>
                   Copiar Serial
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleUpdateClick(equipment)}>
+                <DropdownMenuItem onClick={handleUpdateClick}>
                     Atualizar Status
                 </DropdownMenuItem>
+                 {!equipment.photoUrl && (
+                    <DropdownMenuItem onClick={handleAddPhotoClick}>
+                        <FileImage className="mr-2 h-4 w-4" />
+                        Adicionar Foto
+                    </DropdownMenuItem>
+                 )}
               </DropdownMenuContent>
             </DropdownMenu>
-          </Card>
+            {<UpdateStatusDialog 
+                equipment={equipment} 
+                onUpdateEquipment={(updated) => {
+                    onUpdateEquipment(updated);
+                }}
+                open={isUpdateOpen}
+                onOpenChange={setUpdateOpen}
+                />}
+        </Card>
+    )
+}
+
+interface ListViewProps {
+    equipments: Equipment[];
+    globalFilter: string;
+    setGlobalFilter: (value: string) => void;
+    onUpdateEquipment: (equipment: Equipment) => void;
+  }
+
+export function ListView({ equipments, globalFilter, setGlobalFilter, onUpdateEquipment }: ListViewProps) {
+  return (
+    <div className="space-y-4">
+        <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+            placeholder="Buscar em todas as colunas..."
+            value={globalFilter ?? ""}
+            onChange={(event) => setGlobalFilter(event.target.value)}
+            className="w-full max-w-sm pl-10"
+            />
+        </div>
+      <div className="space-y-3">
+        {equipments.map((equipment) => (
+          <EquipmentListItem key={equipment.id} equipment={equipment} onUpdateEquipment={onUpdateEquipment} />
         ))}
       </div>
-      {selectedEquipment && <UpdateStatusDialog 
-        equipment={selectedEquipment} 
-        onUpdateEquipment={(updated) => {
-            onUpdateEquipment(updated);
-            setSelectedEquipment(null);
-        }}
-        open={isUpdateOpen}
-        onOpenChange={setUpdateOpen}
-        />}
     </div>
   );
 }

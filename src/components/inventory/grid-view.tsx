@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { MoreHorizontal, Laptop, Server, Smartphone, Monitor, HardDrive, Search } from "lucide-react";
+import { MoreHorizontal, Laptop, Server, Smartphone, Monitor, HardDrive, Search, FileImage } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -48,14 +48,105 @@ interface GridViewProps {
   onUpdateEquipment: (equipment: Equipment) => void;
 }
 
-export function GridView({ equipments, globalFilter, setGlobalFilter, onUpdateEquipment }: GridViewProps) {
+const EquipmentCard = ({ equipment, onUpdateEquipment }: { equipment: Equipment; onUpdateEquipment: (equipment: Equipment) => void; }) => {
     const [isUpdateOpen, setUpdateOpen] = React.useState(false);
-    const [selectedEquipment, setSelectedEquipment] = React.useState<Equipment | null>(null);
+    const fileInputRef = React.useRef<HTMLInputElement>(null);
 
-    const handleUpdateClick = (equipment: Equipment) => {
-        setSelectedEquipment(equipment);
+    const handleUpdateClick = () => {
         setUpdateOpen(true);
     }
+    
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const updatedEquipment = {
+              ...equipment,
+              photoUrl: reader.result as string,
+            };
+            onUpdateEquipment(updatedEquipment);
+          };
+          reader.readAsDataURL(file);
+        }
+      };
+
+    const handleAddPhotoClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    return (
+        <Card className="flex flex-col">
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            className="hidden"
+            accept="image/png, image/jpeg, image/gif"
+          />
+          <CardHeader className="p-4">
+            <div className="flex justify-between items-start">
+                <div className="space-y-1">
+                  <CardTitle className="text-lg">{equipment.name}</CardTitle>
+                  <p className="text-sm text-muted-foreground">{equipment.model}</p>
+                </div>
+                <TypeIcon type={equipment.type} />
+            </div>
+          </CardHeader>
+          <CardContent className="p-4 pt-0 flex-grow">
+            <div className="relative aspect-video mb-4">
+              <Image
+                src={equipment.photoUrl || 'https://placehold.co/600x400.png'}
+                alt={equipment.name}
+                layout="fill"
+                objectFit="cover"
+                className="rounded-md"
+                data-ai-hint={`${equipment.type} tech`}
+              />
+            </div>
+            <div className="flex justify-between items-center">
+              <StatusBadge status={equipment.status} />
+              <p className="text-xs text-muted-foreground">S/N: {equipment.serialNumber}</p>
+            </div>
+          </CardContent>
+          <CardFooter className="p-4 pt-0">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="h-8 w-full justify-start p-2">
+                    <MoreHorizontal className="h-4 w-4 mr-2" /> Ações
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-48">
+                  <DropdownMenuLabel>Ações</DropdownMenuLabel>
+                  <DropdownMenuItem onClick={() => navigator.clipboard.writeText(equipment.serialNumber)}>
+                    Copiar Serial
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={handleUpdateClick}>
+                      Atualizar Status
+                  </DropdownMenuItem>
+                  {!equipment.photoUrl && (
+                    <DropdownMenuItem onClick={handleAddPhotoClick}>
+                      <FileImage className="mr-2 h-4 w-4" />
+                      Adicionar Foto
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+          </CardFooter>
+            {<UpdateStatusDialog 
+              equipment={equipment} 
+              onUpdateEquipment={(updated) => {
+                  onUpdateEquipment(updated);
+              }}
+              open={isUpdateOpen}
+              onOpenChange={setUpdateOpen}
+              />}
+        </Card>
+    );
+};
+
+
+export function GridView({ equipments, globalFilter, setGlobalFilter, onUpdateEquipment }: GridViewProps) {
   return (
     <div className="space-y-4">
         <div className="relative flex-1">
@@ -69,62 +160,9 @@ export function GridView({ equipments, globalFilter, setGlobalFilter, onUpdateEq
         </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {equipments.map((equipment) => (
-          <Card key={equipment.id} className="flex flex-col">
-            <CardHeader className="p-4">
-              <div className="flex justify-between items-start">
-                  <div className="space-y-1">
-                    <CardTitle className="text-lg">{equipment.name}</CardTitle>
-                    <p className="text-sm text-muted-foreground">{equipment.model}</p>
-                  </div>
-                  <TypeIcon type={equipment.type} />
-              </div>
-            </CardHeader>
-            <CardContent className="p-4 pt-0 flex-grow">
-              <div className="relative aspect-video mb-4">
-                <Image
-                  src={equipment.photoUrl || 'https://placehold.co/600x400.png'}
-                  alt={equipment.name}
-                  layout="fill"
-                  objectFit="cover"
-                  className="rounded-md"
-                  data-ai-hint={`${equipment.type} tech`}
-                />
-              </div>
-              <div className="flex justify-between items-center">
-                <StatusBadge status={equipment.status} />
-                <p className="text-xs text-muted-foreground">S/N: {equipment.serialNumber}</p>
-              </div>
-            </CardContent>
-            <CardFooter className="p-4 pt-0">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="h-8 w-full justify-start p-2">
-                      <MoreHorizontal className="h-4 w-4 mr-2" /> Ações
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="w-48">
-                    <DropdownMenuLabel>Ações</DropdownMenuLabel>
-                    <DropdownMenuItem onClick={() => navigator.clipboard.writeText(equipment.serialNumber)}>
-                      Copiar Serial
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => handleUpdateClick(equipment)}>
-                        Atualizar Status
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-            </CardFooter>
-          </Card>
+            <EquipmentCard key={equipment.id} equipment={equipment} onUpdateEquipment={onUpdateEquipment} />
         ))}
       </div>
-      {selectedEquipment && <UpdateStatusDialog 
-        equipment={selectedEquipment} 
-        onUpdateEquipment={(updated) => {
-            onUpdateEquipment(updated);
-            setSelectedEquipment(null);
-        }}
-        open={isUpdateOpen}
-        onOpenChange={setUpdateOpen}
-        />}
     </div>
   );
 }
