@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { MoreHorizontal, Laptop, Server, Smartphone, Monitor, HardDrive, Search, FileImage } from "lucide-react";
+import { MoreHorizontal, Laptop, Server, Smartphone, Monitor, HardDrive, Search } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -50,40 +50,13 @@ interface GridViewProps {
 
 const EquipmentCard = ({ equipment, onUpdateEquipment }: { equipment: Equipment; onUpdateEquipment: (equipment: Equipment) => void; }) => {
     const [isUpdateOpen, setUpdateOpen] = React.useState(false);
-    const fileInputRef = React.useRef<HTMLInputElement>(null);
 
     const handleUpdateClick = () => {
         setUpdateOpen(true);
     }
-    
-    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const updatedEquipment = {
-              ...equipment,
-              photoUrl: reader.result as string,
-            };
-            onUpdateEquipment(updatedEquipment);
-          };
-          reader.readAsDataURL(file);
-        }
-      };
-
-    const handleAddPhotoClick = () => {
-        fileInputRef.current?.click();
-    };
 
     return (
         <Card className="flex flex-col">
-          <input
-            type="file"
-            ref={fileInputRef}
-            onChange={handleFileChange}
-            className="hidden"
-            accept="image/png, image/jpeg, image/gif"
-          />
           <CardHeader className="p-4">
             <div className="flex justify-between items-start">
                 <div className="space-y-1">
@@ -124,12 +97,6 @@ const EquipmentCard = ({ equipment, onUpdateEquipment }: { equipment: Equipment;
                   <DropdownMenuItem onClick={handleUpdateClick}>
                       Atualizar Status
                   </DropdownMenuItem>
-                  {!equipment.photoUrl && (
-                    <DropdownMenuItem onClick={handleAddPhotoClick}>
-                      <FileImage className="mr-2 h-4 w-4" />
-                      Adicionar Foto
-                    </DropdownMenuItem>
-                  )}
                 </DropdownMenuContent>
               </DropdownMenu>
           </CardFooter>

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Search, FileImage } from "lucide-react";
+import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Search } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -50,40 +50,13 @@ const StatusIndicator = ({ status }: { status: EquipmentStatus }) => {
 
 const EquipmentListItem = ({ equipment, onUpdateEquipment }: { equipment: Equipment, onUpdateEquipment: (eq: Equipment) => void}) => {
     const [isUpdateOpen, setUpdateOpen] = React.useState(false);
-    const fileInputRef = React.useRef<HTMLInputElement>(null);
     
     const handleUpdateClick = () => {
         setUpdateOpen(true);
     }
-    
-    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            const updatedEquipment = {
-              ...equipment,
-              photoUrl: reader.result as string,
-            };
-            onUpdateEquipment(updatedEquipment);
-          };
-          reader.readAsDataURL(file);
-        }
-      };
-      
-      const handleAddPhotoClick = () => {
-        fileInputRef.current?.click();
-      };
       
     return (
         <Card className="p-4 flex items-center justify-between">
-            <input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleFileChange}
-                className="hidden"
-                accept="image/png, image/jpeg, image/gif"
-            />
             <div className="flex items-center gap-4">
                 <div className="relative h-10 w-10 rounded-md overflow-hidden flex-shrink-0">
                     <Image
@@ -125,12 +98,6 @@ const EquipmentListItem = ({ equipment, onUpdateEquipment }: { equipment: Equipm
                 <DropdownMenuItem onClick={handleUpdateClick}>
                     Atualizar Status
                 </DropdownMenuItem>
-                 {!equipment.photoUrl && (
-                    <DropdownMenuItem onClick={handleAddPhotoClick}>
-                        <FileImage className="mr-2 h-4 w-4" />
-                        Adicionar Foto
-                    </DropdownMenuItem>
-                 )}
               </DropdownMenuContent>
             </DropdownMenu>
             {<UpdateStatusDialog 
