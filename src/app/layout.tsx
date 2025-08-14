@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { Metadata } from "next";
+import React from 'react';
 import { Toaster } from "@/components/ui/toaster";
 import {
   Sidebar,
@@ -16,22 +16,98 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LayoutDashboard, FileText } from "lucide-react";
+import { LayoutDashboard, FileText, LogIn, LogOut } from "lucide-react";
 import { Logo } from "@/components/icons/logo";
+import { Button } from '@/components/ui/button';
+import { useAuth, AuthProvider } from '@/hooks/use-auth';
 import "./globals.css";
 
-// export const metadata: Metadata = {
-//   title: "TechTrack",
-//   description: "Gerenciamento de Equipamentos de TI e Rastreamento de Hardware",
-// };
+function UserProfile() {
+  const { user, loading, logIn, logOut } = useAuth();
+
+  if (loading) {
+    return null;
+  }
+
+  if (user) {
+    return (
+      <div className="flex w-full justify-between items-center">
+        <div className="flex items-center gap-2">
+          <Avatar className="size-8">
+            <AvatarImage src={user.photoURL!} alt={user.displayName!} />
+            <AvatarFallback>{user.displayName?.charAt(0)}</AvatarFallback>
+          </Avatar>
+          <div className="flex flex-col">
+            <span className="text-sm font-medium">{user.displayName}</span>
+            <span className="text-xs text-muted-foreground">{user.email}</span>
+          </div>
+        </div>
+        <Button variant="ghost" size="icon" onClick={logOut} aria-label="Sair">
+          <LogOut className="size-4"/>
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <Button onClick={logIn} className="w-full">
+      <LogIn className="mr-2"/>
+      Login com Google
+    </Button>
+  );
+}
+
+
+function AppLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+
+  return (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-2">
+            <Logo className="size-8 text-primary" />
+            <h1 className="text-xl font-headline font-semibold">TechTrack</h1>
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <Link href="/">
+                <SidebarMenuButton isActive={pathname === '/'}>
+                  <LayoutDashboard />
+                  Inventário
+                </SidebarMenuButton>
+              </Link>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <Link href="/reports">
+                <SidebarMenuButton isActive={pathname === '/reports'}>
+                  <FileText />
+                  Relatórios
+                </SidebarMenuButton>
+              </Link>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarContent>
+        <SidebarFooter>
+          <UserProfile />
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        {children}
+        <Toaster />
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const pathname = usePathname();
-
   return (
     <html lang="pt-BR" className="dark">
       <head>
@@ -49,52 +125,9 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <SidebarProvider>
-          <Sidebar>
-            <SidebarHeader>
-              <div className="flex items-center gap-2">
-                <Logo className="size-8 text-primary" />
-                <h1 className="text-xl font-headline font-semibold">TechTrack</h1>
-              </div>
-            </SidebarHeader>
-            <SidebarContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <Link href="/">
-                    <SidebarMenuButton isActive={pathname === '/'}>
-                      <LayoutDashboard />
-                      Inventário
-                    </SidebarMenuButton>
-                  </Link>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <Link href="/reports">
-                    <SidebarMenuButton isActive={pathname === '/reports'}>
-                      <FileText />
-                      Relatórios
-                    </SidebarMenuButton>
-                  </Link>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarContent>
-            <SidebarFooter>
-              <div className="flex items-center gap-2">
-                <Avatar className="size-8">
-                  <AvatarImage src="https://placehold.co/40x40.png" alt="Usuário" />
-                  <AvatarFallback>TI</AvatarFallback>
-                </Avatar>
-                <div className="flex flex-col">
-                  <span className="text-sm font-medium">Admin TI</span>
-                  <span className="text-xs text-muted-foreground">admin@techtrack.com</span>
-                </div>
-              </div>
-            </SidebarFooter>
-          </Sidebar>
-          <SidebarInset>
-            {children}
-            <Toaster />
-          </SidebarInset>
-        </SidebarProvider>
+        <AuthProvider>
+          <AppLayout>{children}</AppLayout>
+        </AuthProvider>
       </body>
     </html>
   );

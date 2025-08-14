@@ -25,6 +25,7 @@ import { format } from "date-fns";
 import { addEquipment, updateEquipment } from "@/lib/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Timestamp } from "firebase/firestore";
+import { useAuth } from "@/hooks/use-auth";
 
 interface InventoryPageProps {
   initialEquipments: Equipment[];
@@ -44,6 +45,7 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
   const [globalFilter, setGlobalFilter] = React.useState("");
   const [layout, setLayout] = React.useState<Layout>("table");
   const { toast } = useToast();
+  const { user, logIn } = useAuth();
   
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -53,6 +55,15 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
   });
 
   const onAddEquipment = async (newEquipment: Omit<Equipment, "id" | "statusHistory">) => {
+    if (!user) {
+        toast({
+            variant: "destructive",
+            title: "Acesso Negado",
+            description: "Você precisa estar logado para adicionar equipamentos.",
+        });
+        logIn();
+        return;
+    }
     try {
       const equipmentWithHistory = {
         ...newEquipment,
@@ -79,6 +90,15 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
   };
   
   const onUpdateEquipment = async (updatedEquipment: Equipment) => {
+    if (!user) {
+        toast({
+            variant: "destructive",
+            title: "Acesso Negado",
+            description: "Você precisa estar logado para atualizar equipamentos.",
+        });
+        logIn();
+        return;
+    }
     try {
       await updateEquipment(updatedEquipment.id, updatedEquipment);
       setEquipments(equipments.map(eq => eq.id === updatedEquipment.id ? updatedEquipment : eq));
