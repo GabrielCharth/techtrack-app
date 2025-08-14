@@ -23,7 +23,7 @@ import {
   VisibilityState,
 } from "@tanstack/react-table";
 import { format } from "date-fns";
-import { addEquipment, updateEquipment, getEquipments } from "@/lib/firestore";
+import { addEquipment, updateEquipment, listenToEquipments } from "@/lib/firestore";
 import { useToast } from "@/hooks/use-toast";
 import { Timestamp } from "firebase/firestore";
 import { useAuth } from "@/hooks/use-auth";
@@ -55,6 +55,11 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
     model: false,
   });
 
+  React.useEffect(() => {
+    const unsubscribe = listenToEquipments(setEquipments);
+    return () => unsubscribe();
+  }, []);
+
   const onAddEquipment = async (newEquipment: Omit<Equipment, "id" | "statusHistory">) => {
     if (!user) {
         toast({
@@ -70,12 +75,7 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
         ...newEquipment,
         statusHistory: [{ status: newEquipment.status, date: new Date() }],
       };
-      const newId = await addEquipment(equipmentWithHistory);
-      const finalEquipment: Equipment = {
-        ...equipmentWithHistory,
-        id: newId,
-      };
-      setEquipments((prev) => [finalEquipment, ...prev]);
+      await addEquipment(equipmentWithHistory);
       toast({
         title: "Sucesso!",
         description: "Equipamento adicionado ao inventário.",
@@ -102,11 +102,6 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
     }
     try {
       await updateEquipment(updatedEquipment.id, updatedEquipment);
-      setEquipments((prevEquipments) => 
-        prevEquipments.map(eq => 
-            eq.id === updatedEquipment.id ? updatedEquipment : eq
-        )
-      );
        toast({
         title: "Sucesso!",
         description: `Status do ${updatedEquipment.name} foi atualizado.`,

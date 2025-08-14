@@ -1,5 +1,5 @@
 import { db } from "./firebase";
-import { collection, getDocs, addDoc, doc, updateDoc, Timestamp, writeBatch } from "firebase/firestore";
+import { collection, getDocs, addDoc, doc, updateDoc, Timestamp, onSnapshot, Unsubscribe } from "firebase/firestore";
 import type { Equipment, EquipmentDocument, StatusLog } from "./types";
 
 const equipmentsCollection = collection(db, "equipments");
@@ -17,6 +17,19 @@ const fromFirestore = (docData: any): Equipment => {
         })),
     } as Equipment;
 }
+
+// Function to listen for real-time updates on equipments
+export const listenToEquipments = (callback: (equipments: Equipment[]) => void): Unsubscribe => {
+    try {
+        return onSnapshot(equipmentsCollection, (snapshot) => {
+            const equipments = snapshot.docs.map(doc => fromFirestore({ id: doc.id, data: () => doc.data() }));
+            callback(equipments);
+        });
+    } catch (error) {
+        console.error("Error setting up listener: ", error);
+        return () => {};
+    }
+};
 
 // Function to get all equipments
 export const getEquipments = async (): Promise<Equipment[]> => {

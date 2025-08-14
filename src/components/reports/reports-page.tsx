@@ -10,6 +10,7 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart"
 import type { Equipment } from "@/lib/types"
+import { listenToEquipments } from "@/lib/firestore"
 
 interface ReportsPageProps {
   equipments: Equipment[]
@@ -42,7 +43,14 @@ const statusLabels: Record<string, string> = {
     retired: "Aposentado",
 };
 
-export function ReportsPage({ equipments }: ReportsPageProps) {
+export function ReportsPage({ equipments: initialEquipments }: ReportsPageProps) {
+  const [equipments, setEquipments] = React.useState(initialEquipments);
+
+  React.useEffect(() => {
+    const unsubscribe = listenToEquipments(setEquipments);
+    return () => unsubscribe();
+  }, []);
+
   const byType = React.useMemo(() => {
     const counts = equipments.reduce((acc, eq) => {
       acc[eq.type] = (acc[eq.type] || 0) + 1
