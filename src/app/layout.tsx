@@ -1,3 +1,7 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { Metadata } from "next";
 import { Toaster } from "@/components/ui/toaster";
 import {
@@ -12,23 +16,27 @@ import {
   SidebarFooter,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LayoutDashboard } from "lucide-react";
+import { LayoutDashboard, FileText } from "lucide-react";
 import { Logo } from "@/components/icons/logo";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "TechTrack",
-  description: "Gerenciamento de Equipamentos de TI e Rastreamento de Hardware",
-};
+// export const metadata: Metadata = {
+//   title: "TechTrack",
+//   description: "Gerenciamento de Equipamentos de TI e Rastreamento de Hardware",
+// };
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pathname = usePathname();
+
   return (
     <html lang="pt-BR" className="dark">
       <head>
+        <title>TechTrack</title>
+        <meta name="description" content="Gerenciamento de Equipamentos de TI e Rastreamento de Hardware" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -52,10 +60,20 @@ export default function RootLayout({
             <SidebarContent>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton isActive>
-                    <LayoutDashboard />
-                    Inventário
-                  </SidebarMenuButton>
+                  <Link href="/">
+                    <SidebarMenuButton isActive={pathname === '/'}>
+                      <LayoutDashboard />
+                      Inventário
+                    </SidebarMenuButton>
+                  </Link>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <Link href="/reports">
+                    <SidebarMenuButton isActive={pathname === '/reports'}>
+                      <FileText />
+                      Relatórios
+                    </SidebarMenuButton>
+                  </Link>
                 </SidebarMenuItem>
               </SidebarMenu>
             </SidebarContent>
