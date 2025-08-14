@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -39,9 +40,9 @@ import { Calendar as CalendarIcon, PlusCircle } from "lucide-react";
 import type { Equipment } from "@/lib/types";
 
 const equipmentSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters."),
-  model: z.string().min(2, "Model must be at least 2 characters."),
-  serialNumber: z.string().min(5, "Serial number must be at least 5 characters."),
+  name: z.string().min(2, "O nome deve ter pelo menos 2 caracteres."),
+  model: z.string().min(2, "O modelo deve ter pelo menos 2 caracteres."),
+  serialNumber: z.string().min(5, "O número de série deve ter pelo menos 5 caracteres."),
   purchaseDate: z.date(),
   type: z.enum(["laptop", "desktop", "server", "monitor", "phone", "tablet", "other"]),
   status: z.enum(["in-use", "in-maintenance", "retired", "in-storage"]),
@@ -80,14 +81,14 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button>
-          <PlusCircle className="mr-2 h-4 w-4" /> Add Equipment
+          <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Equipamento
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Register New Equipment</DialogTitle>
+          <DialogTitle>Registrar Novo Equipamento</DialogTitle>
           <DialogDescription>
-            Fill in the details of the new hardware asset. Click save when you're done.
+            Preencha os detalhes do novo ativo de hardware. Clique em salvar quando terminar.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -98,9 +99,9 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
                 name="name"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Device Name</FormLabel>
+                    <FormLabel>Nome do Dispositivo</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g. Dev Laptop 02" {...field} />
+                      <Input placeholder="ex: Laptop Dev 02" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -111,9 +112,9 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
                 name="model"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Model</FormLabel>
+                    <FormLabel>Modelo</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g. MacBook Pro 16" {...field} />
+                      <Input placeholder="ex: MacBook Pro 16" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -125,7 +126,7 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
               name="serialNumber"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Serial Number</FormLabel>
+                  <FormLabel>Número de Série</FormLabel>
                   <FormControl>
                     <Input placeholder="ABC123456XYZ" {...field} />
                   </FormControl>
@@ -139,21 +140,21 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
                 name="type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Type</FormLabel>
+                    <FormLabel>Tipo</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select a type" />
+                          <SelectValue placeholder="Selecione um tipo" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="laptop">Laptop</SelectItem>
                         <SelectItem value="desktop">Desktop</SelectItem>
-                        <SelectItem value="server">Server</SelectItem>
+                        <SelectItem value="server">Servidor</SelectItem>
                         <SelectItem value="monitor">Monitor</SelectItem>
-                        <SelectItem value="phone">Phone</SelectItem>
+                        <SelectItem value="phone">Celular</SelectItem>
                         <SelectItem value="tablet">Tablet</SelectItem>
-                        <SelectItem value="other">Other</SelectItem>
+                        <SelectItem value="other">Outro</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -165,7 +166,7 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
                 name="purchaseDate"
                 render={({ field }) => (
                   <FormItem className="flex flex-col pt-2">
-                     <FormLabel className="mb-1.5">Purchase Date</FormLabel>
+                     <FormLabel className="mb-1.5">Data da Compra</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -177,9 +178,9 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
                             )}
                           >
                             {field.value ? (
-                              format(field.value, "PPP")
+                              format(field.value, "PPP", { locale: ptBR })
                             ) : (
-                              <span>Pick a date</span>
+                              <span>Escolha uma data</span>
                             )}
                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>
@@ -190,6 +191,7 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
                           mode="single"
                           selected={field.value}
                           onSelect={field.onChange}
+                          locale={ptBR}
                           disabled={(date) =>
                             date > new Date() || date < new Date("1900-01-01")
                           }
@@ -204,9 +206,9 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
             </div>
              <DialogFooter>
               <DialogClose asChild>
-                <Button type="button" variant="ghost">Cancel</Button>
+                <Button type="button" variant="ghost">Cancelar</Button>
               </DialogClose>
-              <Button type="submit">Save Equipment</Button>
+              <Button type="submit">Salvar Equipamento</Button>
             </DialogFooter>
           </form>
         </Form>

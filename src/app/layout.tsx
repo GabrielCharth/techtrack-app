@@ -18,7 +18,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "TechTrack",
-  description: "IT Equipment Management and Hardware Tracking",
+  description: "Gerenciamento de Equipamentos de TI e Rastreamento de Hardware",
 };
 
 export default function RootLayout({
@@ -27,7 +27,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="pt-BR" className="dark">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -54,7 +54,7 @@ export default function RootLayout({
                 <SidebarMenuItem>
                   <SidebarMenuButton isActive>
                     <LayoutDashboard />
-                    Inventory
+                    Inventário
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               </SidebarMenu>
@@ -62,11 +62,11 @@ export default function RootLayout({
             <SidebarFooter>
               <div className="flex items-center gap-2">
                 <Avatar className="size-8">
-                  <AvatarImage src="https://placehold.co/40x40.png" alt="User" />
-                  <AvatarFallback>IT</AvatarFallback>
+                  <AvatarImage src="https://placehold.co/40x40.png" alt="Usuário" />
+                  <AvatarFallback>TI</AvatarFallback>
                 </Avatar>
                 <div className="flex flex-col">
-                  <span className="text-sm font-medium">IT Admin</span>
+                  <span className="text-sm font-medium">Admin TI</span>
                   <span className="text-xs text-muted-foreground">admin@techtrack.com</span>
                 </div>
               </div>

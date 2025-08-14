@@ -3,7 +3,7 @@ import type { Equipment } from './types';
 export const equipments: Equipment[] = [
   {
     id: 'b8a9c2d5',
-    name: 'Dev Laptop 01',
+    name: 'Laptop Dev 01',
     model: 'MacBook Pro 16"',
     serialNumber: 'C02G8R2QJ1G5',
     purchaseDate: new Date('2023-01-15'),
@@ -11,13 +11,13 @@ export const equipments: Equipment[] = [
     type: 'laptop',
     assignedTo: 'Alice Johnson',
     statusHistory: [
-      { status: 'in-storage', date: new Date('2023-01-15') },
-      { status: 'in-use', date: new Date('2023-01-20'), notes: 'Assigned to Alice' },
+      { status: 'in-storage', date: new Date('2023-01-15'), notes: 'Em estoque' },
+      { status: 'in-use', date: new Date('2023-01-20'), notes: 'Atribuído para Alice' },
     ],
   },
   {
     id: 'f3b4e1a9',
-    name: 'Marketing-PC',
+    name: 'PC-Marketing',
     model: 'Dell XPS Tower',
     serialNumber: 'F8K2N3P',
     purchaseDate: new Date('2022-11-20'),
@@ -28,7 +28,7 @@ export const equipments: Equipment[] = [
   },
   {
     id: 'a1b2c3d4',
-    name: 'Primary Web Server',
+    name: 'Servidor Web Primário',
     model: 'HPE ProLiant DL380',
     serialNumber: 'USE1234567',
     purchaseDate: new Date('2021-05-10'),
@@ -36,12 +36,12 @@ export const equipments: Equipment[] = [
     type: 'server',
     statusHistory: [
       { status: 'in-use', date: new Date('2021-05-12') },
-      { status: 'in-maintenance', date: new Date('2024-03-01'), notes: 'RAM Upgrade' },
+      { status: 'in-maintenance', date: new Date('2024-03-01'), notes: 'Upgrade de RAM' },
     ],
   },
   {
     id: 'd5e6f7g8',
-    name: 'Conference Room Display',
+    name: 'Tela Sala de Conferência',
     model: 'LG UltraWide 49"',
     serialNumber: 'LG49WL95C-W-1',
     purchaseDate: new Date('2023-03-22'),
@@ -51,7 +51,7 @@ export const equipments: Equipment[] = [
   },
   {
     id: 'h9i0j1k2',
-    name: 'Sales Phone 05',
+    name: 'Celular Vendas 05',
     model: 'iPhone 15 Pro',
     serialNumber: 'A1B2C3D4E5F6',
     purchaseDate: new Date('2023-10-01'),
@@ -60,22 +60,22 @@ export const equipments: Equipment[] = [
     assignedTo: 'Charlie Brown',
     statusHistory: [
         { status: 'in-use', date: new Date('2023-10-01') },
-        { status: 'retired', date: new Date('2024-04-10'), notes: 'Screen damaged' }
+        { status: 'retired', date: new Date('2024-04-10'), notes: 'Tela danificada' }
     ],
   },
     {
     id: 'l3m4n5o6',
-    name: 'Guest Tablet',
+    name: 'Tablet de Convidado',
     model: 'iPad Air',
     serialNumber: 'GHY789UJKL0',
     purchaseDate: new Date('2022-08-15'),
     status: 'in-storage',
     type: 'tablet',
-    statusHistory: [{ status: 'in-storage', date: new Date('2022-08-15') }],
+    statusHistory: [{ status: 'in-storage', date: new Date('2022-08-15'), notes: 'Em estoque' }],
   },
   {
     id: 'p7q8r9s0',
-    name: 'Design Laptop 02',
+    name: 'Laptop Design 02',
     model: 'Surface Laptop Studio',
     serialNumber: '012345678912',
     purchaseDate: new Date('2023-06-05'),
@@ -86,7 +86,7 @@ export const equipments: Equipment[] = [
   },
   {
     id: 't1u2v3w4',
-    name: 'Old DB Server',
+    name: 'Servidor BD Antigo',
     model: 'Dell PowerEdge R740',
     serialNumber: 'DELL740-OLD',
     purchaseDate: new Date('2019-02-18'),
@@ -94,7 +94,7 @@ export const equipments: Equipment[] = [
     type: 'server',
     statusHistory: [
         { status: 'in-use', date: new Date('2019-02-20') },
-        { status: 'retired', date: new Date('2023-12-01'), notes: 'Decommissioned' }
+        { status: 'retired', date: new Date('2023-12-01'), notes: 'Descomissionado' }
     ],
   },
 ];

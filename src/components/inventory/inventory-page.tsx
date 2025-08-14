@@ -50,9 +50,9 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
     <div className="p-4 sm:p-6 lg:p-8 space-y-6">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-headline font-bold tracking-tight">Inventory</h1>
+          <h1 className="text-3xl font-headline font-bold tracking-tight">Inventário</h1>
           <p className="text-muted-foreground">
-            Track and manage all IT hardware assets.
+            Rastreie e gerencie todos os ativos de hardware de TI.
           </p>
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">

@@ -85,8 +85,8 @@ export function UpdateStatusDialog({ equipment, onUpdateEquipment, open, onOpenC
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Update Status for {equipment.name}</DialogTitle>
-          <DialogDescription>Select the new status and add notes for the history log.</DialogDescription>
+          <DialogTitle>Atualizar Status para {equipment.name}</DialogTitle>
+          <DialogDescription>Selecione o novo status e adicione notas para o histórico.</DialogDescription>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
@@ -95,18 +95,18 @@ export function UpdateStatusDialog({ equipment, onUpdateEquipment, open, onOpenC
               name="status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>New Status</FormLabel>
+                  <FormLabel>Novo Status</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a status" />
+                        <SelectValue placeholder="Selecione um status" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="in-use">In Use</SelectItem>
-                      <SelectItem value="in-maintenance">In Maintenance</SelectItem>
-                      <SelectItem value="in-storage">In Storage</SelectItem>
-                      <SelectItem value="retired">Retired</SelectItem>
+                      <SelectItem value="in-use">Em Uso</SelectItem>
+                      <SelectItem value="in-maintenance">Em Manutenção</SelectItem>
+                      <SelectItem value="in-storage">Em Estoque</SelectItem>
+                      <SelectItem value="retired">Aposentado</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
@@ -118,9 +118,9 @@ export function UpdateStatusDialog({ equipment, onUpdateEquipment, open, onOpenC
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notes (Optional)</FormLabel>
+                  <FormLabel>Notas (Opcional)</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="e.g., Assigned to new project, hardware failure, etc." {...field} />
+                    <Textarea placeholder="ex: Atribuído a novo projeto, falha de hardware, etc." {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -128,9 +128,9 @@ export function UpdateStatusDialog({ equipment, onUpdateEquipment, open, onOpenC
             />
             <DialogFooter>
               <DialogClose asChild>
-                <Button type="button" variant="ghost">Cancel</Button>
+                <Button type="button" variant="ghost">Cancelar</Button>
               </DialogClose>
-              <Button type="submit">Update Status</Button>
+              <Button type="submit">Atualizar Status</Button>
             </DialogFooter>
           </form>
         </Form>

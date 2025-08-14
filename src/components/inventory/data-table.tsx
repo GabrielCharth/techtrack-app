@@ -68,13 +68,22 @@ export function DataTable<TData, TValue>({
     },
   });
 
+  const columnLabels: { [key: string]: string } = {
+    name: "Nome",
+    model: "Modelo",
+    serialNumber: "Número de Série",
+    type: "Tipo",
+    status: "Status",
+    purchaseDate: "Data da Compra",
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-            placeholder="Search all columns..."
+            placeholder="Buscar em todas as colunas..."
             value={globalFilter ?? ""}
             onChange={(event) => setGlobalFilter(event.target.value)}
             className="w-full max-w-sm pl-10"
@@ -84,7 +93,7 @@ export function DataTable<TData, TValue>({
           <DropdownMenuTrigger asChild>
             <Button variant="outline" className="ml-auto">
               <SlidersHorizontal className="mr-2 h-4 w-4" />
-              View
+              Visualizar
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
@@ -101,7 +110,7 @@ export function DataTable<TData, TValue>({
                       column.toggleVisibility(!!value)
                     }
                   >
-                    {column.id}
+                    {columnLabels[column.id] || column.id}
                   </DropdownMenuCheckboxItem>
                 );
               })}
@@ -151,7 +160,7 @@ export function DataTable<TData, TValue>({
                   colSpan={columns.length}
                   className="h-24 text-center"
                 >
-                  No results.
+                  Nenhum resultado.
                 </TableCell>
               </TableRow>
             )}
@@ -165,7 +174,7 @@ export function DataTable<TData, TValue>({
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
-          Previous
+          Anterior
         </Button>
         <Button
           variant="outline"
@@ -173,7 +182,7 @@ export function DataTable<TData, TValue>({
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
         >
-          Next
+          Próximo
         </Button>
       </div>
     </div>

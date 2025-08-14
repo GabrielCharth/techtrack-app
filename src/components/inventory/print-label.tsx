@@ -3,6 +3,8 @@
 import type { Equipment } from "@/lib/types";
 import { Logo } from "@/components/icons/logo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 interface PrintLabelProps {
   equipment: Equipment;
@@ -30,7 +32,7 @@ export function PrintLabel({ equipment }: PrintLabelProps) {
               <span className="font-semibold">ID:</span> {equipment.id}
             </p>
             <p className="text-xs font-mono">
-              <span className="font-semibold">P/D:</span> {equipment.purchaseDate.toLocaleDateString()}
+              <span className="font-semibold">D/C:</span> {format(equipment.purchaseDate, "P", { locale: ptBR })}
             </p>
           </div>
           <div className="w-16 h-16 bg-neutral-800 flex items-center justify-center">

@@ -3,6 +3,8 @@
 import * as React from "react";
 import { ColumnDef } from "@tanstack/react-table";
 import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle } from "lucide-react";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -37,10 +39,10 @@ const TypeIcon = ({ type }: { type: EquipmentType }) => {
 
 const StatusIndicator = ({ status }: { status: EquipmentStatus }) => {
   const statusConfig = {
-    "in-use": { label: "In Use", color: "text-status-success fill-status-success" },
-    "in-maintenance": { label: "Maintenance", color: "text-status-warning fill-status-warning" },
-    "in-storage": { label: "In Storage", color: "text-status-storage fill-status-storage" },
-    retired: { label: "Retired", color: "text-status-retired fill-status-retired" },
+    "in-use": { label: "Em Uso", color: "text-status-success fill-status-success" },
+    "in-maintenance": { label: "Manutenção", color: "text-status-warning fill-status-warning" },
+    "in-storage": { label: "Em Estoque", color: "text-status-storage fill-status-storage" },
+    retired: { label: "Aposentado", color: "text-status-retired fill-status-retired" },
   };
 
   return (
@@ -59,25 +61,34 @@ type ColumnsProps = {
 export const columns = ({ onUpdateEquipment, onPrint }: ColumnsProps): ColumnDef<Equipment>[] => [
   {
     accessorKey: "name",
-    header: "Name",
+    header: "Nome",
   },
   {
     accessorKey: "model",
-    header: "Model",
+    header: "Modelo",
   },
   {
     accessorKey: "serialNumber",
-    header: "Serial Number",
+    header: "Número de Série",
   },
   {
     accessorKey: "type",
-    header: "Type",
+    header: "Tipo",
     cell: ({ row }) => {
       const type: EquipmentType = row.getValue("type");
+      const typeLabels: Record<EquipmentType, string> = {
+        laptop: "Laptop",
+        desktop: "Desktop",
+        server: "Servidor",
+        monitor: "Monitor",
+        phone: "Celular",
+        tablet: "Tablet",
+        other: "Outro",
+      };
       return (
         <div className="flex items-center capitalize">
           <TypeIcon type={type} />
-          {type}
+          {typeLabels[type]}
         </div>
       );
     },
@@ -101,14 +112,14 @@ export const columns = ({ onUpdateEquipment, onPrint }: ColumnsProps): ColumnDef
           variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
         >
-          Purchase Date
+          Data da Compra
           <ArrowUpDown className="ml-2 h-4 w-4" />
         </Button>
       );
     },
     cell: ({ row }) => {
       const date = new Date(row.getValue("purchaseDate"));
-      return <div className="text-left">{date.toLocaleDateString()}</div>;
+      return <div className="text-left">{format(date, "P", { locale: ptBR })}</div>;
     },
   },
   {
@@ -128,18 +139,18 @@ export const columns = ({ onUpdateEquipment, onPrint }: ColumnsProps): ColumnDef
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="h-8 w-8 p-0">
-              <span className="sr-only">Open menu</span>
+              <span className="sr-only">Abrir menu</span>
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+            <DropdownMenuLabel>Ações</DropdownMenuLabel>
             <DropdownMenuItem onClick={() => navigator.clipboard.writeText(equipment.serialNumber)}>
-              Copy Serial
+              Copiar Serial
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setUpdateOpen(true)}>Update Status</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setUpdateOpen(true)}>Atualizar Status</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => onPrint(equipment)}>Print Label</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onPrint(equipment)}>Imprimir Etiqueta</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         </>
