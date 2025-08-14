@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -45,7 +46,7 @@ const baseSchema = z.object({
   model: z.string().min(2, "O modelo deve ter pelo menos 2 caracteres."),
   serialNumber: z.string().min(5, "O número de série deve ter pelo menos 5 caracteres."),
   purchaseDate: z.date(),
-  type: z.enum(["laptop", "desktop", "server", "monitor", "phone", "tablet", "other"]),
+  type: z.enum(["laptop", "desktop", "server", "monitor", "phone", "tablet", "mouse", "accessories", "other"]),
   status: z.enum(["in-use", "in-maintenance", "retired", "in-storage"]),
   assignedTo: z.string().optional(),
   photoUrl: z.string().optional(),
@@ -306,6 +307,8 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
                           <SelectItem value="monitor">Monitor</SelectItem>
                           <SelectItem value="phone">Celular</SelectItem>
                           <SelectItem value="tablet">Tablet</SelectItem>
+                          <SelectItem value="mouse">Mouse</SelectItem>
+                          <SelectItem value="accessories">Acessórios</SelectItem>
                           <SelectItem value="other">Outro</SelectItem>
                         </SelectContent>
                       </Select>

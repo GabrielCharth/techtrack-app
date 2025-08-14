@@ -1,7 +1,8 @@
+
 "use client";
 
 import * as React from "react";
-import { MoreHorizontal, Laptop, Server, Smartphone, Monitor, HardDrive, Search } from "lucide-react";
+import { MoreHorizontal, Laptop, Server, Smartphone, Monitor, HardDrive, Search, Mouse, Keyboard } from "lucide-react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,6 +27,8 @@ const TypeIcon = ({ type }: { type: EquipmentType }) => {
     case "phone": return <Smartphone {...iconProps} />;
     case "monitor": return <Monitor {...iconProps} />;
     case "desktop": return <HardDrive {...iconProps} />;
+    case "mouse": return <Mouse {...iconProps} />;
+    case "accessories": return <Keyboard {...iconProps} />;
     default: return null;
   }
 };

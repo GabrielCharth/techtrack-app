@@ -1,8 +1,9 @@
+
 "use client"
 
 import * as React from "react";
 import Image from "next/image";
-import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Search } from "lucide-react";
+import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Search, Mouse, Keyboard } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -28,6 +29,8 @@ const TypeIcon = ({ type }: { type: EquipmentType }) => {
     case "phone": return <Smartphone {...iconProps} />;
     case "monitor": return <Monitor {...iconProps} />;
     case "desktop": return <HardDrive {...iconProps} />;
+    case "mouse": return <Mouse {...iconProps} />;
+    case "accessories": return <Keyboard {...iconProps} />;
     default: return null;
   }
 };

@@ -1,9 +1,10 @@
+
 "use client";
 
 import * as React from "react";
 import Image from "next/image";
 import { ColumnDef } from "@tanstack/react-table";
-import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Cpu, MemoryStick, Database, ScreenShare, RefreshCw, Hash } from "lucide-react";
+import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Cpu, MemoryStick, Database, ScreenShare, RefreshCw, Hash, Mouse, Keyboard } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -38,6 +39,10 @@ const TypeIcon = ({ type }: { type: EquipmentType }) => {
       return <Monitor {...iconProps} />;
     case "desktop":
       return <HardDrive {...iconProps} />;
+    case "mouse":
+      return <Mouse {...iconProps} />;
+    case "accessories":
+        return <Keyboard {...iconProps} />;
     default:
       return null;
   }
@@ -116,6 +121,8 @@ export const columns = ({ onUpdateEquipment }: ColumnsProps): ColumnDef<Equipmen
         monitor: "Monitor",
         phone: "Celular",
         tablet: "Tablet",
+        mouse: "Mouse",
+        accessories: "Acessórios",
         other: "Outro",
       };
       return (

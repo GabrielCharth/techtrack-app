@@ -1,3 +1,4 @@
+
 "use client"
 
 import * as React from "react"
@@ -29,6 +30,8 @@ const typeLabels: Record<string, string> = {
     monitor: "Monitor",
     phone: "Celular",
     tablet: "Tablet",
+    mouse: "Mouse",
+    accessories: "Acessórios",
     other: "Outro",
 };
 

@@ -1,3 +1,4 @@
+
 export const EquipmentStatus = {
   "in-use": "in-use",
   "in-maintenance": "in-maintenance",
@@ -13,6 +14,8 @@ export const EquipmentType = {
   "monitor": "monitor",
   "phone": "phone",
   "tablet": "tablet",
+  "mouse": "mouse",
+  "accessories": "accessories",
   "other": "other"
 } as const;
 export type EquipmentType = (typeof EquipmentType)[keyof typeof EquipmentType];
