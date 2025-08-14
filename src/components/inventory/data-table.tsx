@@ -47,7 +47,9 @@ export function DataTable<TData, TValue>({
 }: DataTableProps<TData, TValue>) {
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
+  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({
+    serialNumber: false,
+  });
 
   const table = useReactTable({
     data,
@@ -75,6 +77,7 @@ export function DataTable<TData, TValue>({
     type: "Tipo",
     status: "Status",
     purchaseDate: "Data da Compra",
+    specifications: "Especificações"
   };
 
   return (

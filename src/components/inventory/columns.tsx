@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle } from "lucide-react";
+import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Cpu, MemoryStick, Database } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -18,6 +18,12 @@ import {
 import { Badge } from "@/components/ui/badge";
 import type { Equipment, EquipmentStatus, EquipmentType } from "@/lib/types";
 import { UpdateStatusDialog } from "@/components/inventory/update-status-dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 const TypeIcon = ({ type }: { type: EquipmentType }) => {
   const iconProps = { className: "mr-2 h-4 w-4 text-muted-foreground" };
@@ -95,6 +101,39 @@ export const columns = ({ onUpdateEquipment, onPrint }: ColumnsProps): ColumnDef
     filterFn: (row, id, value) => {
       return value.includes(row.getValue(id));
     },
+  },
+  {
+    accessorKey: "specifications",
+    header: "Especificações",
+    cell: ({ row }) => {
+        const { processor, ram, storage } = row.original;
+        const specs = [
+            { icon: Cpu, value: processor, label: 'Processador' },
+            { icon: MemoryStick, value: ram, label: 'RAM' },
+            { icon: Database, value: storage, label: 'Armazenamento' }
+        ].filter(spec => spec.value);
+
+        if (specs.length === 0) {
+            return <span className="text-muted-foreground">N/A</span>
+        }
+
+        return (
+            <TooltipProvider>
+                <div className="flex items-center space-x-2">
+                    {specs.map((spec, index) => (
+                        <Tooltip key={index}>
+                            <TooltipTrigger asChild>
+                                <spec.icon className="h-4 w-4 text-muted-foreground" />
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <p>{spec.label}: {spec.value}</p>
+                            </TooltipContent>
+                        </Tooltip>
+                    ))}
+                </div>
+            </TooltipProvider>
+        )
+    }
   },
   {
     accessorKey: "status",

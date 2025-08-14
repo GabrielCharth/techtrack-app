@@ -18,4 +18,7 @@ export type Equipment = {
   type: EquipmentType;
   statusHistory: StatusLog[];
   assignedTo?: string;
+  processor?: string;
+  ram?: string;
+  storage?: string;
 };
