@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import * as z from "zod";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -37,10 +37,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { cn } from "@/lib/utils";
 import { Calendar as CalendarIcon, PlusCircle } from "lucide-react";
-import type { Equipment } from "@/lib/types";
+import type { Equipment, EquipmentType } from "@/lib/types";
 import { Separator } from "../ui/separator";
 
-const equipmentSchema = z.object({
+const baseSchema = z.object({
   name: z.string().min(2, "O nome deve ter pelo menos 2 caracteres."),
   model: z.string().min(2, "O modelo deve ter pelo menos 2 caracteres."),
   serialNumber: z.string().min(5, "O número de série deve ter pelo menos 5 caracteres."),
@@ -48,16 +48,99 @@ const equipmentSchema = z.object({
   type: z.enum(["laptop", "desktop", "server", "monitor", "phone", "tablet", "other"]),
   status: z.enum(["in-use", "in-maintenance", "retired", "in-storage"]),
   assignedTo: z.string().optional(),
+});
+
+const specsSchema = z.object({
   processor: z.string().optional(),
   ram: z.string().optional(),
   storage: z.string().optional(),
+  screenSize: z.string().optional(),
+  raidConfig: z.string().optional(),
+  resolution: z.string().optional(),
+  refreshRate: z.string().optional(),
+  imei: z.string().optional(),
+  otherSpecs: z.string().optional(),
 });
+
+const equipmentSchema = baseSchema.and(z.object({ specifications: specsSchema }));
 
 type EquipmentFormValues = z.infer<typeof equipmentSchema>;
 
 interface AddEquipmentDialogProps {
-    onAddEquipment: (equipment: Omit<Equipment, "id" | "statusHistory">) => void;
+  onAddEquipment: (equipment: Omit<Equipment, "id" | "statusHistory">) => void;
 }
+
+const SpecificationFields: React.FC<{ type: EquipmentType, control: any }> = ({ type, control }) => {
+  switch (type) {
+    case 'laptop':
+    case 'desktop':
+      return (
+        <div className="grid grid-cols-2 gap-4">
+          <FormField control={control} name="specifications.processor" render={({ field }) => (
+            <FormItem><FormLabel>Processador</FormLabel><FormControl><Input placeholder="ex: Intel Core i7" {...field} /></FormControl><FormMessage /></FormItem>
+          )} />
+          <FormField control={control} name="specifications.ram" render={({ field }) => (
+            <FormItem><FormLabel>Memória RAM</FormLabel><FormControl><Input placeholder="ex: 16GB" {...field} /></FormControl><FormMessage /></FormItem>
+          )} />
+          <FormField control={control} name="specifications.storage" render={({ field }) => (
+            <FormItem><FormLabel>Armazenamento</FormLabel><FormControl><Input placeholder="ex: 512GB SSD" {...field} /></FormControl><FormMessage /></FormItem>
+          )} />
+          {type === 'laptop' && <FormField control={control} name="specifications.screenSize" render={({ field }) => (
+            <FormItem><FormLabel>Tam. da Tela</FormLabel><FormControl><Input placeholder="ex: 15 polegadas" {...field} /></FormControl><FormMessage /></FormItem>
+          )} />}
+        </div>
+      );
+    case 'server':
+        return (
+            <div className="grid grid-cols-2 gap-4">
+                <FormField control={control} name="specifications.processor" render={({ field }) => (
+                    <FormItem><FormLabel>Processador</FormLabel><FormControl><Input placeholder="ex: Intel Xeon" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={control} name="specifications.ram" render={({ field }) => (
+                    <FormItem><FormLabel>Memória RAM</FormLabel><FormControl><Input placeholder="ex: 64GB ECC" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={control} name="specifications.storage" render={({ field }) => (
+                    <FormItem><FormLabel>Armazenamento</FormLabel><FormControl><Input placeholder="ex: 4TB RAID 10" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={control} name="specifications.raidConfig" render={({ field }) => (
+                    <FormItem><FormLabel>Config. RAID</FormLabel><FormControl><Input placeholder="ex: RAID 10" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+            </div>
+        );
+    case 'monitor':
+        return (
+            <div className="grid grid-cols-3 gap-4">
+                <FormField control={control} name="specifications.screenSize" render={({ field }) => (
+                    <FormItem><FormLabel>Tam. da Tela</FormLabel><FormControl><Input placeholder="ex: 27 polegadas" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={control} name="specifications.resolution" render={({ field }) => (
+                    <FormItem><FormLabel>Resolução</FormLabel><FormControl><Input placeholder="ex: 2560x1440" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={control} name="specifications.refreshRate" render={({ field }) => (
+                    <FormItem><FormLabel>Taxa de At.</FormLabel><FormControl><Input placeholder="ex: 144Hz" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+            </div>
+        );
+    case 'phone':
+    case 'tablet':
+        return (
+            <div className="grid grid-cols-2 gap-4">
+                 <FormField control={control} name="specifications.storage" render={({ field }) => (
+                    <FormItem><FormLabel>Armazenamento</FormLabel><FormControl><Input placeholder="ex: 256GB" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                <FormField control={control} name="specifications.screenSize" render={({ field }) => (
+                    <FormItem><FormLabel>Tam. da Tela</FormLabel><FormControl><Input placeholder="ex: 6.7 polegadas" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />
+                {type === 'phone' && <FormField control={control} name="specifications.imei" render={({ field }) => (
+                    <FormItem><FormLabel>IMEI</FormLabel><FormControl><Input placeholder="Número do IMEI" {...field} /></FormControl><FormMessage /></FormItem>
+                )} />}
+            </div>
+        );
+    default:
+      return null;
+  }
+};
+
 
 export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) {
   const [open, setOpen] = React.useState(false);
@@ -65,18 +148,26 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
   const form = useForm<EquipmentFormValues>({
     resolver: zodResolver(equipmentSchema),
     defaultValues: {
-        name: "",
-        model: "",
-        serialNumber: "",
-        purchaseDate: new Date(),
-        type: "laptop",
-        status: "in-storage",
-        assignedTo: "",
-        processor: "",
-        ram: "",
-        storage: "",
+      name: "",
+      model: "",
+      serialNumber: "",
+      purchaseDate: new Date(),
+      type: "laptop",
+      status: "in-storage",
+      assignedTo: "",
+      specifications: {},
     },
   });
+
+  const selectedType = useWatch({ control: form.control, name: 'type' });
+
+  React.useEffect(() => {
+    form.reset({
+        ...form.getValues(),
+        specifications: {}
+    });
+  }, [selectedType, form.reset]);
+
 
   function onSubmit(data: EquipmentFormValues) {
     onAddEquipment(data);
@@ -91,7 +182,7 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
           <PlusCircle className="mr-2 h-4 w-4" /> Adicionar Equipamento
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>Registrar Novo Equipamento</DialogTitle>
           <DialogDescription>
@@ -99,7 +190,7 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 max-h-[80vh] overflow-y-auto pr-4">
             <div className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <FormField
@@ -217,51 +308,11 @@ export function AddEquipmentDialog({ onAddEquipment }: AddEquipmentDialogProps) 
             <Separator />
             
             <div className="space-y-4">
-               <h4 className="text-sm font-medium">Especificações Técnicas (Opcional)</h4>
-               <div className="grid grid-cols-3 gap-4">
-                <FormField
-                    control={form.control}
-                    name="processor"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Processador</FormLabel>
-                        <FormControl>
-                        <Input placeholder="ex: Intel Core i7" {...field} value={field.value ?? ''} />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="ram"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Memória RAM</FormLabel>
-                        <FormControl>
-                        <Input placeholder="ex: 16GB" {...field} value={field.value ?? ''} />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                    )}
-                />
-                <FormField
-                    control={form.control}
-                    name="storage"
-                    render={({ field }) => (
-                    <FormItem>
-                        <FormLabel>Armazenamento</FormLabel>
-                        <FormControl>
-                        <Input placeholder="ex: 512GB SSD" {...field} value={field.value ?? ''} />
-                        </FormControl>
-                        <FormMessage />
-                    </FormItem>
-                    )}
-                />
-               </div>
+               <h4 className="text-sm font-medium">Especificações Técnicas</h4>
+               <SpecificationFields type={selectedType} control={form.control} />
             </div>
 
-             <DialogFooter className="pt-4">
+             <DialogFooter className="pt-4 sticky bottom-0 bg-background pb-4">
               <DialogClose asChild>
                 <Button type="button" variant="ghost">Cancelar</Button>
               </DialogClose>

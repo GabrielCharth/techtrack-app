@@ -10,9 +10,12 @@ export const equipments: Equipment[] = [
     status: 'in-use',
     type: 'laptop',
     assignedTo: 'Alice Johnson',
-    processor: 'Apple M2 Pro',
-    ram: '16GB',
-    storage: '512GB SSD',
+    specifications: {
+        processor: 'Apple M2 Pro',
+        ram: '16GB',
+        storage: '512GB SSD',
+        screenSize: '16 polegadas'
+    },
     statusHistory: [
       { status: 'in-storage', date: new Date('2023-01-15T00:00:00Z'), notes: 'Em estoque' },
       { status: 'in-use', date: new Date('2023-01-20T00:00:00Z'), notes: 'Atribuído para Alice' },
@@ -27,9 +30,11 @@ export const equipments: Equipment[] = [
     status: 'in-use',
     type: 'desktop',
     assignedTo: 'Bob Williams',
-    processor: 'Intel Core i7-12700',
-    ram: '32GB',
-    storage: '1TB NVMe SSD',
+    specifications: {
+        processor: 'Intel Core i7-12700',
+        ram: '32GB',
+        storage: '1TB NVMe SSD',
+    },
     statusHistory: [{ status: 'in-use', date: new Date('2022-11-22T00:00:00Z') }],
   },
   {
@@ -40,9 +45,12 @@ export const equipments: Equipment[] = [
     purchaseDate: new Date('2021-05-10T00:00:00Z'),
     status: 'in-maintenance',
     type: 'server',
-    processor: 'Intel Xeon Gold 6248R',
-    ram: '128GB',
-    storage: '4TB RAID 10',
+    specifications: {
+        processor: 'Intel Xeon Gold 6248R',
+        ram: '128GB',
+        storage: '4TB RAID 10',
+        raidConfig: 'RAID 10'
+    },
     statusHistory: [
       { status: 'in-use', date: new Date('2021-05-12T00:00:00Z') },
       { status: 'in-maintenance', date: new Date('2024-03-01T00:00:00Z'), notes: 'Upgrade de RAM' },
@@ -56,6 +64,11 @@ export const equipments: Equipment[] = [
     purchaseDate: new Date('2023-03-22T00:00:00Z'),
     status: 'in-use',
     type: 'monitor',
+    specifications: {
+        screenSize: '49 polegadas',
+        resolution: '5120 x 1440',
+        refreshRate: '60Hz'
+    },
     statusHistory: [{ status: 'in-use', date: new Date('2023-03-22T00:00:00Z') }],
   },
   {
@@ -67,7 +80,11 @@ export const equipments: Equipment[] = [
     status: 'retired',
     type: 'phone',
     assignedTo: 'Charlie Brown',
-    storage: '256GB',
+    specifications: {
+        storage: '256GB',
+        screenSize: '6.1 polegadas',
+        imei: '123456789012345'
+    },
     statusHistory: [
         { status: 'in-use', date: new Date('2023-10-01T00:00:00Z') },
         { status: 'retired', date: new Date('2024-04-10T00:00:00Z'), notes: 'Tela danificada' }
@@ -81,7 +98,10 @@ export const equipments: Equipment[] = [
     purchaseDate: new Date('2022-08-15T00:00:00Z'),
     status: 'in-storage',
     type: 'tablet',
-    storage: '64GB',
+    specifications: {
+        storage: '64GB',
+        screenSize: '10.9 polegadas'
+    },
     statusHistory: [{ status: 'in-storage', date: new Date('2022-08-15T00:00:00Z'), notes: 'Em estoque' }],
   },
   {
@@ -93,9 +113,12 @@ export const equipments: Equipment[] = [
     status: 'in-use',
     type: 'laptop',
     assignedTo: 'Diana Prince',
-    processor: 'Intel Core i7-11370H',
-    ram: '16GB',
-    storage: '1TB SSD',
+    specifications: {
+        processor: 'Intel Core i7-11370H',
+        ram: '16GB',
+        storage: '1TB SSD',
+        screenSize: '14.4 polegadas'
+    },
     statusHistory: [{ status: 'in-use', date: new Date('2023-06-05T00:00:00Z') }],
   },
   {
@@ -106,9 +129,12 @@ export const equipments: Equipment[] = [
     purchaseDate: new Date('2019-02-18T00:00:00Z'),
     status: 'retired',
     type: 'server',
-    processor: 'Intel Xeon Silver 4210',
-    ram: '64GB',
-    storage: '2TB RAID 5',
+    specifications: {
+        processor: 'Intel Xeon Silver 4210',
+        ram: '64GB',
+        storage: '2TB RAID 5',
+        raidConfig: 'RAID 5'
+    },
     statusHistory: [
         { status: 'in-use', date: new Date('2019-02-20T00:00:00Z') },
         { status: 'retired', date: new Date('2023-12-01T00:00:00Z'), notes: 'Descomissionado' }

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Cpu, MemoryStick, Database } from "lucide-react";
+import { MoreHorizontal, ArrowUpDown, Laptop, Server, Smartphone, Monitor, HardDrive, Circle, Cpu, MemoryStick, Database, ScreenShare, RefreshCw, Hash } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
@@ -15,7 +15,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Badge } from "@/components/ui/badge";
 import type { Equipment, EquipmentStatus, EquipmentType } from "@/lib/types";
 import { UpdateStatusDialog } from "@/components/inventory/update-status-dialog";
 import {
@@ -58,6 +57,17 @@ const StatusIndicator = ({ status }: { status: EquipmentStatus }) => {
     </div>
   );
 };
+
+const specIcons = {
+    processor: { icon: Cpu, label: 'CPU' },
+    ram: { icon: MemoryStick, label: 'RAM' },
+    storage: { icon: Database, label: 'Armazenamento' },
+    screenSize: { icon: ScreenShare, label: 'Tela' },
+    raidConfig: { icon: HardDrive, label: 'RAID' },
+    resolution: { icon: Monitor, label: 'Resolução' },
+    refreshRate: { icon: RefreshCw, label: 'Taxa de At.' },
+    imei: { icon: Hash, label: 'IMEI' },
+} as const;
 
 type ColumnsProps = {
   onUpdateEquipment: (equipment: Equipment) => void;
@@ -106,29 +116,35 @@ export const columns = ({ onUpdateEquipment, onPrint }: ColumnsProps): ColumnDef
     accessorKey: "specifications",
     header: "Especificações",
     cell: ({ row }) => {
-        const { processor, ram, storage } = row.original;
-        const specs = [
-            { icon: Cpu, value: processor, label: 'Processador' },
-            { icon: MemoryStick, value: ram, label: 'RAM' },
-            { icon: Database, value: storage, label: 'Armazenamento' }
-        ].filter(spec => spec.value);
+        const specs = row.original.specifications;
+        const availableSpecs = Object.entries(specs)
+            .map(([key, value]) => {
+                const specConfig = specIcons[key as keyof typeof specIcons];
+                if (specConfig && value) {
+                    return { ...specConfig, value };
+                }
+                return null;
+            })
+            .filter(Boolean);
 
-        if (specs.length === 0) {
+        if (availableSpecs.length === 0) {
             return <span className="text-muted-foreground">N/A</span>
         }
 
         return (
             <TooltipProvider>
                 <div className="flex items-center space-x-2">
-                    {specs.map((spec, index) => (
-                        <Tooltip key={index}>
-                            <TooltipTrigger asChild>
-                                <spec.icon className="h-4 w-4 text-muted-foreground" />
-                            </TooltipTrigger>
-                            <TooltipContent>
-                                <p>{spec.label}: {spec.value}</p>
-                            </TooltipContent>
-                        </Tooltip>
+                    {availableSpecs.map((spec, index) => (
+                        spec && (
+                            <Tooltip key={index}>
+                                <TooltipTrigger asChild>
+                                    <spec.icon className="h-4 w-4 text-muted-foreground" />
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                    <p>{spec.label}: {spec.value}</p>
+                                </TooltipContent>
+                            </Tooltip>
+                        )
                     ))}
                 </div>
             </TooltipProvider>

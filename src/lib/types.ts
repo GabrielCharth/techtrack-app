@@ -8,6 +8,32 @@ export type StatusLog = {
   notes?: string;
 };
 
+export type LaptopSpecs = {
+    processor?: string;
+    ram?: string;
+    storage?: string;
+    screenSize?: string;
+}
+
+export type ServerSpecs = {
+    processor?: string;
+    ram?: string;
+    storage?: string;
+    raidConfig?: string;
+}
+
+export type MonitorSpecs = {
+    screenSize?: string;
+    resolution?: string;
+    refreshRate?: string;
+}
+
+export type PhoneTabletSpecs = {
+    storage?: string;
+    screenSize?: string;
+    imei?: string;
+}
+
 export type Equipment = {
   id: string;
   name: string;
@@ -18,7 +44,5 @@ export type Equipment = {
   type: EquipmentType;
   statusHistory: StatusLog[];
   assignedTo?: string;
-  processor?: string;
-  ram?: string;
-  storage?: string;
+  specifications: LaptopSpecs | ServerSpecs | MonitorSpecs | PhoneTabletSpecs | { [key: string]: any };
 };

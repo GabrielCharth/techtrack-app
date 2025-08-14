@@ -44,7 +44,7 @@ export function InventoryPage({ initialEquipments }: InventoryPageProps) {
     }
   }, [itemToPrint]);
 
-  const memoizedColumns = React.useMemo(() => columns({ onUpdateEquipment, onPrint: handlePrint }), [onUpdateEquipment]);
+  const memoizedColumns = React.useMemo(() => columns({ onUpdateEquipment, onPrint: handlePrint }), [onUpdateEquipment, equipments]);
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6">
